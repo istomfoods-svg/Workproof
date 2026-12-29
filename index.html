@@ -23,6 +23,11 @@ button.alt{background:transparent;color:#0d5c47}
 [hidden]{display:none!important}
 button.link{background:none;border:0;color:#5a6f68;font-weight:400}
 #welcome{padding-top:8vh}#type{display:none}
+#card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 20px #0d5c4718;font-size:1.3rem}
+.stars{color:#a86a00;font-size:1rem}small{color:#5a6f68}
+textarea{width:100%;font:inherit;padding:14px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
+#feed>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
+#feed p{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -43,12 +48,17 @@ button.link{background:none;border:0;color:#5a6f68;font-weight:400}
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden><p id="hello"></p>
+<div id="card" hidden><b id="who"></b><div id="score" class="stars"></div></div>
 <div id="add" hidden><h2>Add a job</h2>
 <select id="co" aria-label="Company"></select>
 <input id="title" placeholder="Your role">
 <label>Start date<input id="start" type="date"></label>
 <label>End date (leave empty if still there)<input id="end" type="date"></label>
 <button id="save">Send for confirmation</button></div>
+<h2>Feed</h2>
+<textarea id="body" maxlength="1000" rows="3" placeholder="Share a work update"></textarea>
+<button id="post">Post</button>
+<div id="feed"></div>
 <h2 id="heading"></h2><div id="jobs"></div><button id="bye" class="alt">Log out</button></div>
 <p id="msg" role="status"></p>
 </main>
@@ -101,21 +111,69 @@ async function show(user) {
   }
   $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; say('');
   $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
-  if (!company) startWorker(); else if (data[0]?.verified) loadJobs(true);
+  loadFeed(user.id);
+  if (!company) { $('card').hidden = false; $('who').textContent = name; startWorker(); } else if (data[0]?.verified) loadJobs(true);
 }
 
 const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
 
+const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+const FIELDS = [['punctuality', 'Punctuality'], ['quality', 'Quality of work'], ['teamwork', 'Teamwork'], ['reliability', 'Reliability']];
+const avg = r => FIELDS.reduce((t, [k]) => t + r[k], 0) / 4;
+
+function rateForm(job, box) {
+  const who = el('input', '', box); who.placeholder = 'Your job title, e.g. Operations Manager';
+  const picks = FIELDS.map(([key, label]) => {
+    const l = el('label', label, box), sel = el('select', '', l);
+    el('option', 'Choose stars', sel).value = '';
+    for (let n = 5; n > 0; n--) el('option', stars(n), sel).value = n;
+    return [key, sel];
+  });
+  el('button', 'Submit rating', box).onclick = async e => {
+    if (!who.value.trim() || picks.some(([, x]) => !x.value)) return say('Enter your job title and all four scores.');
+    e.target.disabled = true;
+    const row = { job_id: job.id, rater_title: who.value.trim() };
+    for (const [k, x] of picks) row[k] = Number(x.value);
+    const { error } = await db.from('ratings').insert(row);
+    if (error) { e.target.disabled = false; return say(error.message); }
+    say('Rating saved.'); loadJobs(true);
+  };
+}
+
+function disputeForm(rating, box) {
+  const why = el('input', '', box); why.placeholder = 'Why is this rating wrong?';
+  el('button', 'Dispute rating', box).onclick = async e => {
+    if (!why.value.trim()) return say('Say why you are disputing it.');
+    e.target.disabled = true;
+    const { error } = await db.from('disputes').insert({ rating_id: rating.id, reason: why.value.trim() });
+    if (error) { e.target.disabled = false; return say(error.message); }
+    say('Dispute sent. The rating is hidden from other employers.'); loadJobs(false);
+  };
+}
+
 async function loadJobs(company) {
-  const { data, error } = await db.from('jobs').select('*, companies(name), profiles(full_name)').order('start_date', { ascending: false });
+  const { data, error } = await db.from('jobs').select('*, companies(name), profiles(full_name), ratings(*)').order('start_date', { ascending: false });
   if (error) return say(error.message);
-  $('heading').textContent = company ? 'Jobs from workers' : 'My work history';
+  $('heading').textContent = company ? 'Your workers' : 'Work history';
   $('jobs').replaceChildren();
+  if (!company) {
+    const all = data.flatMap(j => [].concat(j.ratings || [])).filter(r => !r.disputed);
+    const score = all.length ? all.reduce((t, r) => t + avg(r), 0) / all.length : 0;
+    $('score').textContent = all.length ? stars(score) + '  ' + score.toFixed(1) + ' · ' + all.length + ' rating' + (all.length > 1 ? 's' : '') : 'No ratings yet';
+  }
   if (!data.length) el('p', 'Nothing yet.', $('jobs'));
   for (const j of data) {
     const box = el('div', '', $('jobs'));
-    el('p', (company ? j.profiles?.full_name : j.companies?.name) + ' · ' + j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now'), box);
+    el('p', (company ? j.profiles?.full_name : j.companies?.name), box);
+    el('small', j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now'), box);
+    el('br', '', box);
     el('span', j.status, box).className = 'tag ' + j.status;
+    const rating = [].concat(j.ratings || [])[0];
+    if (rating) {
+      for (const [k, label] of FIELDS) el('div', label + ' ' + stars(rating[k]), box).className = 'stars';
+      el('small', 'Rated by ' + j.companies?.name + ', ' + rating.rater_title + (rating.disputed ? ' · disputed' : ''), box);
+      if (!company && !rating.disputed) disputeForm(rating, box);
+    } else if (company && j.status === 'confirmed') rateForm(j, box);
     if (company && j.status === 'pending') for (const [label, status] of [['Confirm', 'confirmed'], ['Decline', 'declined']])
       el('button', label, box).onclick = async () => {
         const r = await db.from('jobs').update({ status }).eq('id', j.id).select();
@@ -141,6 +199,42 @@ $('save').onclick = async () => {
   const { error } = await db.from('jobs').insert({ company_id: $('co').value, title, start_date: start, end_date: end });
   if (error) return say(error.message);
   $('title').value = ''; say('Sent to the company.'); loadJobs(false);
+};
+
+async function loadFeed(me) {
+  const { data, error } = await db.from('posts').select('*').order('created_at', { ascending: false }).limit(30);
+  if (error) return say(error.message);
+  $('feed').replaceChildren();
+  if (!data.length) el('p', 'No posts yet.', $('feed'));
+  for (const p of data) {
+    const box = el('div', '', $('feed'));
+    el('b', p.author_name, box);
+    el('small', ' · ' + new Date(p.created_at).toLocaleDateString(), box);
+    el('p', p.body, box);
+    const mine = p.author_id === me;
+    el('button', mine ? 'Delete' : 'Report', box).onclick = async e => {
+      if (mine) {
+        const r = await db.from('posts').delete().eq('id', p.id);
+        if (r.error) return say(r.error.message);
+        return loadFeed(me);
+      }
+      const r = await db.from('reports').insert({ post_id: p.id, reason: 'Reported from the feed' });
+      if (r.error && r.error.code !== '23505') return say(r.error.message);
+      e.target.textContent = 'Reported'; e.target.disabled = true;
+    };
+  }
+}
+
+$('post').onclick = async () => {
+  const body = $('body').value.trim();
+  if (!body) return say('Write something first.');
+  $('post').disabled = true;
+  const { error } = await db.from('posts').insert({ body });
+  $('post').disabled = false;
+  if (error) return say(error.message);
+  $('body').value = ''; say('Posted.');
+  const { data } = await db.auth.getSession();
+  loadFeed(data.session.user.id);
 };
 
 $('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
