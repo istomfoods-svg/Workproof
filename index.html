@@ -5,25 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WorkProof</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#f7f4ec;color:#14302a;font:16px/1.5 system-ui,sans-serif}
-main{max-width:420px;margin:auto;padding:32px 20px}
-h1{color:#0d5c47;margin:0}
-input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-top:10px;border-radius:10px;border:2px solid #0d5c47;background:#fff;color:#14302a}
-button{background:#0d5c47;color:#fff;font-weight:700}
+main{max-width:440px;margin:auto;padding:0 18px 48px}
+header{background:linear-gradient(160deg,#0d5c47,#13805f);color:#fff;text-align:center;margin:0 -18px 22px;padding:34px 18px 30px;border-radius:0 0 32px 32px}
+header svg{width:72px;height:72px}
+h1{margin:6px 0 0;font-size:2.2rem}header p{margin:2px 0;color:#f2d58f}
+h2{font-size:1.2rem;margin:26px 0 8px}
+input,select,button{width:100%;font:inherit;padding:14px;margin-top:10px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
+button{background:#0d5c47;border-color:#0d5c47;color:#fff;font-weight:700}
 button.alt{background:transparent;color:#0d5c47}
+#add,#jobs>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
+#add h2{margin-top:0}
+#jobs p{margin:0;font-weight:600}
+.tag{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:.85rem;font-weight:700;text-transform:capitalize;background:#fdf0d2;color:#7a5200}
+.confirmed{background:#dcf2e8;color:#0d5c47}.declined{background:#fbe3e0;color:#9b2c20}
+[hidden]{display:none!important}
+button.link{background:none;border:0;color:#5a6f68;font-weight:400}
+#welcome{padding-top:8vh}#type{display:none}
 </style>
 </head>
 <body>
 <main>
-<h1>WorkProof</h1>
-<p>Your work speaks for you</p>
-<div id="out">
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#fff" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#fff"/><path d="M20 36l9 9 16-18" fill="none" stroke="#e0a020" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>WorkProof</h1><p>Your work speaks for you</p></header>
+<div id="welcome">
+<button data-t="worker">I’m a worker</button>
+<button data-t="company" class="alt">I’m a company</button>
+<button data-t="" class="link">Already have an account? Log in</button>
+</div>
+<div id="out" hidden>
 <select id="type" aria-label="Account type"><option value="worker">I’m a worker</option><option value="company">I’m a company</option></select>
 <input id="name" placeholder="Full name or company name (sign up only)">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password (8+ characters)">
 <button id="up">Sign up</button>
 <button id="in" class="alt">Log in</button>
+<button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden><p id="hello"></p>
 <div id="add" hidden><h2>Add a job</h2>
@@ -43,6 +60,15 @@ const KEY = 'sb_publishable_s4sNoWHzAbZs1XKfsXqEWQ_gfiS7nwB';
 const $ = id => document.getElementById(id);
 const say = t => $('msg').textContent = t;
 const db = supabase.createClient(URL_, KEY);
+
+for (const b of document.querySelectorAll('#welcome button')) b.onclick = () => {
+  const t = b.dataset.t;
+  if (t) $('type').value = t;
+  $('name').placeholder = t === 'company' ? 'Company name' : 'Full name';
+  $('name').hidden = $('up').hidden = !t;
+  $('welcome').hidden = true; $('out').hidden = false; say('');
+};
+$('back').onclick = () => { $('out').hidden = true; $('welcome').hidden = false; say(''); };
 
 $('up').onclick = async () => {
   const name = $('name').value.trim();
@@ -73,7 +99,7 @@ async function show(user) {
     const res = await db.from(table).insert(row);
     if (res.error) return say(res.error.message);
   }
-  $('out').hidden = true; $('home').hidden = false; say('');
+  $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; say('');
   $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
   if (!company) startWorker(); else if (data[0]?.verified) loadJobs(true);
 }
@@ -88,7 +114,8 @@ async function loadJobs(company) {
   if (!data.length) el('p', 'Nothing yet.', $('jobs'));
   for (const j of data) {
     const box = el('div', '', $('jobs'));
-    el('p', (company ? j.profiles?.full_name : j.companies?.name) + ' · ' + j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now') + ' · ' + j.status, box);
+    el('p', (company ? j.profiles?.full_name : j.companies?.name) + ' · ' + j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now'), box);
+    el('span', j.status, box).className = 'tag ' + j.status;
     if (company && j.status === 'pending') for (const [label, status] of [['Confirm', 'confirmed'], ['Decline', 'declined']])
       el('button', label, box).onclick = async () => {
         const r = await db.from('jobs').update({ status }).eq('id', j.id).select();
