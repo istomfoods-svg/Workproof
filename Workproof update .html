@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkProof</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f4ec;color:#14302a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:0 18px 48px}
+header{background:linear-gradient(160deg,#0d5c47,#13805f);color:#fff;text-align:center;margin:0 -18px 22px;padding:34px 18px 30px;border-radius:0 0 32px 32px}
+header svg{width:72px;height:72px}
+h1{margin:6px 0 0;font-size:2.2rem}header p{margin:2px 0;color:#f2d58f}
+h2{font-size:1.2rem;margin:26px 0 8px}
+input,select,button{width:100%;font:inherit;padding:14px;margin-top:10px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
+button{background:#0d5c47;border-color:#0d5c47;color:#fff;font-weight:700}
+button.alt{background:transparent;color:#0d5c47}
+#add,#jobs>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
+#add h2{margin-top:0}
+#jobs p{margin:0;font-weight:600}
+.tag{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:.85rem;font-weight:700;text-transform:capitalize;background:#fdf0d2;color:#7a5200}
+.confirmed{background:#dcf2e8;color:#0d5c47}.declined{background:#fbe3e0;color:#9b2c20}
+[hidden]{display:none!important}
+button.link{background:none;border:0;color:#5a6f68;font-weight:400}
+#welcome{padding-top:8vh}#type{display:none}
+#card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 20px #0d5c4718;font-size:1.3rem}
+.stars{color:#a86a00;font-size:1rem}small{color:#5a6f68}
+</style>
+</head>
+<body>
+<main>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#fff" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#fff"/><path d="M20 36l9 9 16-18" fill="none" stroke="#e0a020" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>WorkProof</h1><p>Your work speaks for you</p></header>
+<div id="welcome">
+<button data-t="worker">I’m a worker</button>
+<button data-t="company" class="alt">I’m a company</button>
+<button data-t="" class="link">Already have an account? Log in</button>
+</div>
+<div id="out" hidden>
+<select id="type" aria-label="Account type"><option value="worker">I’m a worker</option><option value="company">I’m a company</option></select>
+<input id="name" placeholder="Full name or company name (sign up only)">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password (8+ characters)">
+<button id="up">Sign up</button>
+<button id="in" class="alt">Log in</button>
+<button id="back" class="link">Back</button>
+</div>
+<div id="home" hidden><p id="hello"></p>
+<div id="card" hidden><b id="who"></b><div id="score" class="stars"></div></div>
+<div id="add" hidden><h2>Add a job</h2>
+<select id="co" aria-label="Company"></select>
+<input id="title" placeholder="Your role">
+<label>Start date<input id="start" type="date"></label>
+<label>End date (leave empty if still there)<input id="end" type="date"></label>
+<button id="save">Send for confirmation</button></div>
+<h2 id="heading"></h2><div id="jobs"></div><button id="bye" class="alt">Log out</button></div>
+<p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase. Use the publishable (anon) key, NEVER the service role or secret key.
+const URL_ = 'https://vgdxnseoijsmlehmjuzz.supabase.co';
+const KEY = 'sb_publishable_s4sNoWHzAbZs1XKfsXqEWQ_gfiS7nwB';
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t;
+const db = supabase.createClient(URL_, KEY);
+
+for (const b of document.querySelectorAll('#welcome button')) b.onclick = () => {
+  const t = b.dataset.t;
+  if (t) $('type').value = t;
+  $('name').placeholder = t === 'company' ? 'Company name' : 'Full name';
+  $('name').hidden = $('up').hidden = !t;
+  $('welcome').hidden = true; $('out').hidden = false; say('');
+};
+$('back').onclick = () => { $('out').hidden = true; $('welcome').hidden = false; say(''); };
+
+$('up').onclick = async () => {
+  const name = $('name').value.trim();
+  if (!name) return say('Enter your name.');
+  if ($('pass').value.length < 8) return say('Use at least 8 characters.');
+  const { error } = await db.auth.signUp({
+    email: $('email').value.trim(), password: $('pass').value,
+    options: { data: { name, type: $('type').value }, emailRedirectTo: location.origin + location.pathname }
+  });
+  say(error ? error.message : 'Check your email to confirm, then log in.');
+};
+
+$('in').onclick = async () => {
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $('email').value.trim(), password: $('pass').value });
+  if (error) return say(error.message);
+  show(data.user);
+};
+
+async function show(user) {
+  const { name, type } = user.user_metadata;
+  const company = type === 'company';
+  const table = company ? 'companies' : 'profiles';
+  const { data, error } = await db.from(table).select('*').eq(company ? 'owner_id' : 'id', user.id);
+  if (error) return say(error.message);
+  if (!data.length) {
+    const row = company ? { name } : { id: user.id, full_name: name };
+    const res = await db.from(table).insert(row);
+    if (res.error) return say(res.error.message);
+  }
+  $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; say('');
+  $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
+  if (!company) { $('card').hidden = false; $('who').textContent = name; startWorker(); } else if (data[0]?.verified) loadJobs(true);
+}
+
+const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+
+const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+const FIELDS = [['punctuality', 'Punctuality'], ['quality', 'Quality of work'], ['teamwork', 'Teamwork'], ['reliability', 'Reliability']];
+const avg = r => FIELDS.reduce((t, [k]) => t + r[k], 0) / 4;
+
+function rateForm(job, box) {
+  const who = el('input', '', box); who.placeholder = 'Your job title, e.g. Operations Manager';
+  const picks = FIELDS.map(([key, label]) => {
+    const l = el('label', label, box), sel = el('select', '', l);
+    el('option', 'Choose stars', sel).value = '';
+    for (let n = 5; n > 0; n--) el('option', stars(n), sel).value = n;
+    return [key, sel];
+  });
+  el('button', 'Submit rating', box).onclick = async e => {
+    if (!who.value.trim() || picks.some(([, x]) => !x.value)) return say('Enter your job title and all four scores.');
+    e.target.disabled = true;
+    const row = { job_id: job.id, rater_title: who.value.trim() };
+    for (const [k, x] of picks) row[k] = Number(x.value);
+    const { error } = await db.from('ratings').insert(row);
+    if (error) { e.target.disabled = false; return say(error.message); }
+    say('Rating saved.'); loadJobs(true);
+  };
+}
+
+function disputeForm(rating, box) {
+  const why = el('input', '', box); why.placeholder = 'Why is this rating wrong?';
+  el('button', 'Dispute rating', box).onclick = async e => {
+    if (!why.value.trim()) return say('Say why you are disputing it.');
+    e.target.disabled = true;
+    const { error } = await db.from('disputes').insert({ rating_id: rating.id, reason: why.value.trim() });
+    if (error) { e.target.disabled = false; return say(error.message); }
+    say('Dispute sent. The rating is hidden from other employers.'); loadJobs(false);
+  };
+}
+
+async function loadJobs(company) {
+  const { data, error } = await db.from('jobs').select('*, companies(name), profiles(full_name), ratings(*)').order('start_date', { ascending: false });
+  if (error) return say(error.message);
+  $('heading').textContent = company ? 'Your workers' : 'Work history';
+  $('jobs').replaceChildren();
+  if (!company) {
+    const all = data.flatMap(j => [].concat(j.ratings || [])).filter(r => !r.disputed);
+    const score = all.length ? all.reduce((t, r) => t + avg(r), 0) / all.length : 0;
+    $('score').textContent = all.length ? stars(score) + '  ' + score.toFixed(1) + ' · ' + all.length + ' rating' + (all.length > 1 ? 's' : '') : 'No ratings yet';
+  }
+  if (!data.length) el('p', 'Nothing yet.', $('jobs'));
+  for (const j of data) {
+    const box = el('div', '', $('jobs'));
+    el('p', (company ? j.profiles?.full_name : j.companies?.name), box);
+    el('small', j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now'), box);
+    el('br', '', box);
+    el('span', j.status, box).className = 'tag ' + j.status;
+    const rating = [].concat(j.ratings || [])[0];
+    if (rating) {
+      for (const [k, label] of FIELDS) el('div', label + ' ' + stars(rating[k]), box).className = 'stars';
+      el('small', 'Rated by ' + j.companies?.name + ', ' + rating.rater_title + (rating.disputed ? ' · disputed' : ''), box);
+      if (!company && !rating.disputed) disputeForm(rating, box);
+    } else if (company && j.status === 'confirmed') rateForm(j, box);
+    if (company && j.status === 'pending') for (const [label, status] of [['Confirm', 'confirmed'], ['Decline', 'declined']])
+      el('button', label, box).onclick = async () => {
+        const r = await db.from('jobs').update({ status }).eq('id', j.id).select();
+        if (r.error || !r.data.length) return say(r.error?.message || 'Could not update this job.');
+        loadJobs(true);
+      };
+  }
+}
+
+async function startWorker() {
+  $('add').hidden = false;
+  const { data, error } = await db.from('companies').select('id, name').eq('verified', true).order('name');
+  if (error) return say(error.message);
+  $('co').replaceChildren();
+  for (const c of data) el('option', c.name, $('co')).value = c.id;
+  loadJobs(false);
+}
+
+$('save').onclick = async () => {
+  const title = $('title').value.trim(), start = $('start').value, end = $('end').value || null;
+  if (!$('co').value || !title || !start) return say('Choose a company, your role and a start date.');
+  if (end && end < start) return say('The end date is before the start date.');
+  const { error } = await db.from('jobs').insert({ company_id: $('co').value, title, start_date: start, end_date: end });
+  if (error) return say(error.message);
+  $('title').value = ''; say('Sent to the company.'); loadJobs(false);
+};
+
+$('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
+db.auth.getSession().then(({ data }) => data.session && show(data.session.user));
+</script>
+</body>
+</html>
