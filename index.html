@@ -50,7 +50,7 @@ $('up').onclick = async () => {
   if ($('pass').value.length < 8) return say('Use at least 8 characters.');
   const { error } = await db.auth.signUp({
     email: $('email').value.trim(), password: $('pass').value,
-    options: { data: { name, type: $('type').value }, emailRedirectTo: location.origin }
+    options: { data: { name, type: $('type').value }, emailRedirectTo: location.origin + location.pathname }
   });
   say(error ? error.message : 'Check your email to confirm, then log in.');
 };
