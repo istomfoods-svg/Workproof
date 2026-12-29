@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkProof</title>
+<style>
+body{margin:0;background:#f7f4ec;color:#14302a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:32px 20px}
+h1{color:#0d5c47;margin:0}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-top:10px;border-radius:10px;border:2px solid #0d5c47;background:#fff;color:#14302a}
+button{background:#0d5c47;color:#fff;font-weight:700}
+button.alt{background:transparent;color:#0d5c47}
+</style>
+</head>
+<body>
+<main>
+<h1>WorkProof</h1>
+<p>Your work speaks for you</p>
+<div id="out">
+<select id="type" aria-label="Account type"><option value="worker">I’m a worker</option><option value="company">I’m a company</option></select>
+<input id="name" placeholder="Full name or company name (sign up only)">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password (8+ characters)">
+<button id="up">Sign up</button>
+<button id="in" class="alt">Log in</button>
+</div>
+<div id="home" hidden><p id="hello"></p>
+<div id="add" hidden><h2>Add a job</h2>
+<select id="co" aria-label="Company"></select>
+<input id="title" placeholder="Your role">
+<label>Start date<input id="start" type="date"></label>
+<label>End date (leave empty if still there)<input id="end" type="date"></label>
+<button id="save">Send for confirmation</button></div>
+<h2 id="heading"></h2><div id="jobs"></div><button id="bye" class="alt">Log out</button></div>
+<p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase. Use the publishable (anon) key, NEVER the service role or secret key.
+const URL_ = 'https://vgdxnseoijsmlehmjuzz.supabase.co';
+const KEY = 'sb_publishable_s4sNoWHzAbZs1XKfsXqEWQ_gfiS7nwB';
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t;
+const db = supabase.createClient(URL_, KEY);
+
+$('up').onclick = async () => {
+  const name = $('name').value.trim();
+  if (!name) return say('Enter your name.');
+  if ($('pass').value.length < 8) return say('Use at least 8 characters.');
+  const { error } = await db.auth.signUp({
+    email: $('email').value.trim(), password: $('pass').value,
+    options: { data: { name, type: $('type').value }, emailRedirectTo: location.origin }
+  });
+  say(error ? error.message : 'Check your email to confirm, then log in.');
+};
+
+$('in').onclick = async () => {
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $('email').value.trim(), password: $('pass').value });
+  if (error) return say(error.message);
+  show(data.user);
+};
+
+async function show(user) {
+  const { name, type } = user.user_metadata;
+  const company = type === 'company';
+  const table = company ? 'companies' : 'profiles';
+  const { data, error } = await db.from(table).select('*').eq(company ? 'owner_id' : 'id', user.id);
+  if (error) return say(error.message);
+  if (!data.length) {
+    const row = company ? { name } : { id: user.id, full_name: name };
+    const res = await db.from(table).insert(row);
+    if (res.error) return say(res.error.message);
+  }
+  $('out').hidden = true; $('home').hidden = false; say('');
+  $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
+  if (!company) startWorker(); else if (data[0]?.verified) loadJobs(true);
+}
+
+const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
+
+async function loadJobs(company) {
+  const { data, error } = await db.from('jobs').select('*, companies(name), profiles(full_name)').order('start_date', { ascending: false });
+  if (error) return say(error.message);
+  $('heading').textContent = company ? 'Jobs from workers' : 'My work history';
+  $('jobs').replaceChildren();
+  if (!data.length) el('p', 'Nothing yet.', $('jobs'));
+  for (const j of data) {
+    const box = el('div', '', $('jobs'));
+    el('p', (company ? j.profiles?.full_name : j.companies?.name) + ' · ' + j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now') + ' · ' + j.status, box);
+    if (company && j.status === 'pending') for (const [label, status] of [['Confirm', 'confirmed'], ['Decline', 'declined']])
+      el('button', label, box).onclick = async () => {
+        const r = await db.from('jobs').update({ status }).eq('id', j.id).select();
+        if (r.error || !r.data.length) return say(r.error?.message || 'Could not update this job.');
+        loadJobs(true);
+      };
+  }
+}
+
+async function startWorker() {
+  $('add').hidden = false;
+  const { data, error } = await db.from('companies').select('id, name').eq('verified', true).order('name');
+  if (error) return say(error.message);
+  $('co').replaceChildren();
+  for (const c of data) el('option', c.name, $('co')).value = c.id;
+  loadJobs(false);
+}
+
+$('save').onclick = async () => {
+  const title = $('title').value.trim(), start = $('start').value, end = $('end').value || null;
+  if (!$('co').value || !title || !start) return say('Choose a company, your role and a start date.');
+  if (end && end < start) return say('The end date is before the start date.');
+  const { error } = await db.from('jobs').insert({ company_id: $('co').value, title, start_date: start, end_date: end });
+  if (error) return say(error.message);
+  $('title').value = ''; say('Sent to the company.'); loadJobs(false);
+};
+
+$('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
+db.auth.getSession().then(({ data }) => data.session && show(data.session.user));
+</script>
+</body>
+</html>
