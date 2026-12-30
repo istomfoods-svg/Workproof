@@ -28,6 +28,26 @@ button.link{background:none;border:0;color:#5a6f68;font-weight:400}
 textarea{width:100%;font:inherit;padding:14px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
 #feed>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
 #feed p{white-space:pre-wrap;overflow-wrap:anywhere}
+body.in main{padding-bottom:110px}
+body.in header{padding:12px;border-radius:0;margin-bottom:12px}
+body.in header svg,body.in header p{display:none}body.in header h1{font-size:1.4rem;margin:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #dde2df;padding:0 8px env(safe-area-inset-bottom)}
+nav button{margin:0;background:none;border:0;border-top:4px solid transparent;border-radius:0;color:#66756f;transition:color .25s,border-color .25s}
+nav button.on{color:#0d5c47;border-top-color:#0d5c47}
+#msg:not(:empty){position:sticky;bottom:80px;background:#14302a;color:#fff;padding:12px 16px;border-radius:14px;animation:up .3s}
+#feed>div::before{content:attr(data-i);display:inline-grid;place-items:center;width:40px;height:40px;margin-right:10px;border-radius:50%;background:#0d5c47;color:#fff;font-weight:700}
+#card{border-top:64px solid #0d5c47}
+.page,#welcome,#out{animation:up .35s ease both}
+#feed>div,#jobs>div{animation:up .45s ease both}
+#feed>div:nth-child(2),#jobs>div:nth-child(2){animation-delay:.08s}
+#feed>div:nth-child(n+3),#jobs>div:nth-child(n+3){animation-delay:.16s}
+header svg path{stroke-dasharray:60;animation:tick .8s .3s ease both}
+button{transition:transform .12s}button:active{transform:scale(.96)}
+.tag{animation:pop .4s ease both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes tick{from{stroke-dashoffset:60}}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -47,19 +67,28 @@ textarea{width:100%;font:inherit;padding:14px;border-radius:14px;border:1.5px so
 <button id="in" class="alt">Log in</button>
 <button id="back" class="link">Back</button>
 </div>
-<div id="home" hidden><p id="hello"></p>
-<div id="card" hidden><b id="who"></b><div id="score" class="stars"></div></div>
+<div id="home" hidden>
+<section id="t-home" class="page">
+<textarea id="body" maxlength="1000" rows="3" placeholder="Share a work update"></textarea>
+<button id="post">Post</button>
+<div id="feed"></div>
+</section>
+<section id="t-work" class="page" hidden>
 <div id="add" hidden><h2>Add a job</h2>
 <select id="co" aria-label="Company"></select>
 <input id="title" placeholder="Your role">
 <label>Start date<input id="start" type="date"></label>
 <label>End date (leave empty if still there)<input id="end" type="date"></label>
 <button id="save">Send for confirmation</button></div>
-<h2>Feed</h2>
-<textarea id="body" maxlength="1000" rows="3" placeholder="Share a work update"></textarea>
-<button id="post">Post</button>
-<div id="feed"></div>
-<h2 id="heading"></h2><div id="jobs"></div><button id="bye" class="alt">Log out</button></div>
+<h2 id="heading"></h2><div id="jobs"></div>
+</section>
+<section id="t-me" class="page" hidden>
+<div id="card" hidden><b id="who"></b><div id="score" class="stars"></div></div>
+<p id="hello"></p>
+<button id="bye" class="alt">Log out</button>
+</section>
+<nav><button data-p="home" class="on">Home</button><button data-p="work">Work</button><button data-p="me">Me</button></nav>
+</div>
 <p id="msg" role="status"></p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -109,7 +138,7 @@ async function show(user) {
     const res = await db.from(table).insert(row);
     if (res.error) return say(res.error.message);
   }
-  $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; say('');
+  $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; document.body.classList.add('in'); say('');
   $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
   loadFeed(user.id);
   if (!company) { $('card').hidden = false; $('who').textContent = name; startWorker(); } else if (data[0]?.verified) loadJobs(true);
@@ -208,6 +237,7 @@ async function loadFeed(me) {
   if (!data.length) el('p', 'No posts yet.', $('feed'));
   for (const p of data) {
     const box = el('div', '', $('feed'));
+    box.dataset.i = p.author_name.charAt(0).toUpperCase();
     el('b', p.author_name, box);
     el('small', ' · ' + new Date(p.created_at).toLocaleDateString(), box);
     el('p', p.body, box);
@@ -235,6 +265,12 @@ $('post').onclick = async () => {
   $('body').value = ''; say('Posted.');
   const { data } = await db.auth.getSession();
   loadFeed(data.session.user.id);
+};
+
+for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
+  for (const x of document.querySelectorAll('nav button')) x.classList.toggle('on', x === b);
+  for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 't-' + b.dataset.p;
+  say(''); scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 $('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
