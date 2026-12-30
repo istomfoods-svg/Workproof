@@ -48,6 +48,24 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 @keyframes tick{from{stroke-dashoffset:60}}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mini{width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.9rem;background:#eef3f0;border:0;color:#0d5c47}
+#list>div{background:#fff;border-radius:20px;padding:16px;margin-top:12px;animation:up .35s ease both}
+.pop{animation:pop .35s}
+body{background:#f0f3f6;color:#101c22}
+header{background:linear-gradient(160deg,#009681,#18305a)}
+button{background:#00806e;border-color:#00806e;border-radius:30px}
+button.alt,button.link{background:transparent}button.alt{color:#00806e}
+#feed>div,#jobs>div,#list>div,#add,.head,.box{background:#fff;border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 6px 18px #18305a14}
+#feed>div::before{background:linear-gradient(#009681,#00546e)}
+button.name{width:auto;margin:0;padding:0;background:none;border:0;color:#101c22;font-weight:700}
+.mini{background:#f0f3f6;color:#101c22}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;border:0;border-radius:40px;box-shadow:0 8px 24px #18305a33}
+nav button,nav button.on{border:0;border-radius:30px;padding:10px}
+nav button.on{background:#00806e;color:#fff}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.head{overflow:hidden;padding-top:0}.head::before{content:"";display:block;height:90px;margin:0 -16px;background:linear-gradient(#009681,#18305a)}
+.pic{display:grid;place-items:center;width:86px;height:86px;margin-top:-43px;border:4px solid #fff;border-radius:50%;background:linear-gradient(#ff8c5a,#e64650);color:#fff;font-size:2rem;font-weight:700}
+.head h2{margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -80,14 +98,19 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 <label>Start date<input id="start" type="date"></label>
 <label>End date (leave empty if still there)<input id="end" type="date"></label>
 <button id="save">Send for confirmation</button></div>
-<h2 id="heading"></h2><div id="jobs"></div>
+<h2 id="heading"></h2><div id="jobs"></div><div id="cvs"></div>
 </section>
+<section id="t-companies" class="page" hidden>
+<input id="search" placeholder="Search companies" aria-label="Search companies">
+<div id="list"></div>
+</section>
+<section id="t-profile" class="page" hidden></section>
 <section id="t-me" class="page" hidden>
 <div id="card" hidden><b id="who"></b><div id="score" class="stars"></div></div>
 <p id="hello"></p>
 <button id="bye" class="alt">Log out</button>
 </section>
-<nav><button data-p="home" class="on">Home</button><button data-p="work">Work</button><button data-p="me">Me</button></nav>
+<nav><button data-p="home" aria-label="Home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button><button data-p="companies" aria-label="Search companies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5"/></svg></button><button data-p="work" aria-label="Work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg></button><button data-p="me" aria-label="Me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0"/></svg></button></nav>
 </div>
 <p id="msg" role="status"></p>
 </main>
@@ -141,6 +164,7 @@ async function show(user) {
   $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; document.body.classList.add('in'); say('');
   $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
   loadFeed(user.id);
+  loadExtras(user, company);
   if (!company) { $('card').hidden = false; $('who').textContent = name; startWorker(); } else if (data[0]?.verified) loadJobs(true);
 }
 
@@ -230,28 +254,136 @@ $('save').onclick = async () => {
   $('title').value = ''; say('Sent to the company.'); loadJobs(false);
 };
 
+function btn(text, parent, fn) {
+  const b = el('button', text, parent); b.className = 'mini';
+  b.onclick = async () => { b.disabled = true; await fn(b); b.disabled = false; };
+  return b;
+}
+const ok = r => { if (r.error && r.error.code !== '23505') { say(r.error.message); return false; } return true; };
+
+function nameLink(name, id, parent) {
+  const a = el('button', name, parent); a.className = 'name'; a.onclick = () => openProfile(id);
+}
+
+async function openProfile(id) {
+  const page = $('t-profile');
+  const [who, jobs, posts] = await Promise.all([
+    db.rpc('public_profile', { uid: id }),
+    db.from('jobs').select('*, companies(name), ratings(*)').eq('worker_id', id).order('start_date', { ascending: false }),
+    db.from('posts').select('*').eq('author_id', id).order('created_at', { ascending: false }).limit(20)]);
+  if (!ok(who) || !ok(jobs) || !ok(posts)) return;
+  const info = who.data[0];
+  if (!info) return say('Profile not available.');
+  for (const p of document.querySelectorAll('.page')) p.hidden = p !== page;
+  page.replaceChildren();
+  btn('‹ Back', page, async () => document.querySelector('nav button.on').click());
+  const head = el('div', '', page); head.className = 'head';
+  const pic = el('div', info.name.charAt(0).toUpperCase(), head); pic.className = 'pic';
+  el('h2', info.name, head); el('small', info.headline, head);
+  if (info.headline !== 'Verified company') {
+    el('h2', 'Experience', page);
+    if (!jobs.data.length) el('p', 'Nothing you are allowed to see yet.', page);
+    for (const j of jobs.data) {
+      const box = el('div', '', page); box.className = 'box';
+      el('b', j.companies?.name || 'Company', box); el('br', '', box);
+      el('small', j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now'), box); el('br', '', box);
+      el('span', j.status, box).className = 'tag ' + j.status;
+      const r = [].concat(j.ratings || [])[0];
+      if (r && !r.disputed) el('div', stars(avg(r)) + ' ' + avg(r).toFixed(1), box).className = 'stars';
+    }
+  }
+  el('h2', 'Posts', page);
+  if (!posts.data.length) el('p', 'No posts yet.', page);
+  for (const p of posts.data) el('div', p.body, page).className = 'box';
+  scrollTo(0, 0);
+}
+
 async function loadFeed(me) {
-  const { data, error } = await db.from('posts').select('*').order('created_at', { ascending: false }).limit(30);
-  if (error) return say(error.message);
+  const [p, l, c] = await Promise.all([
+    db.from('posts').select('*').order('created_at', { ascending: false }).limit(30),
+    db.from('likes').select('*'),
+    db.from('comments').select('*').order('created_at')]);
+  if (!ok(p) || !ok(l) || !ok(c)) return;
   $('feed').replaceChildren();
-  if (!data.length) el('p', 'No posts yet.', $('feed'));
-  for (const p of data) {
+  if (!p.data.length) el('p', 'No posts yet.', $('feed'));
+  for (const post of p.data) {
     const box = el('div', '', $('feed'));
-    box.dataset.i = p.author_name.charAt(0).toUpperCase();
-    el('b', p.author_name, box);
-    el('small', ' · ' + new Date(p.created_at).toLocaleDateString(), box);
-    el('p', p.body, box);
-    const mine = p.author_id === me;
-    el('button', mine ? 'Delete' : 'Report', box).onclick = async e => {
-      if (mine) {
-        const r = await db.from('posts').delete().eq('id', p.id);
-        if (r.error) return say(r.error.message);
-        return loadFeed(me);
+    box.dataset.i = post.author_name.charAt(0).toUpperCase();
+    nameLink(post.author_name, post.author_id, box); el('small', ' · ' + new Date(post.created_at).toLocaleDateString(), box);
+    el('p', post.body, box);
+    const likes = l.data.filter(x => x.post_id === post.id);
+    let liked = likes.some(x => x.user_id === me), count = likes.length;
+    const like = btn('', box, async () => {
+      const r = liked ? await db.from('likes').delete().eq('post_id', post.id).eq('user_id', me)
+                      : await db.from('likes').insert({ post_id: post.id });
+      if (!ok(r)) return;
+      liked = !liked; count += liked ? 1 : -1; draw(); like.classList.toggle('pop', liked);
+    });
+    const draw = () => like.textContent = (liked ? '♥ Liked ' : '♡ Like ') + count;
+    draw();
+    const mine = c.data.filter(x => x.post_id === post.id);
+    btn('Comment ' + mine.length, box, async () => { area.hidden = !area.hidden; });
+    btn(post.author_id === me ? 'Delete' : 'Report', box, async b => {
+      if (post.author_id === me) { if (ok(await db.from('posts').delete().eq('id', post.id))) await loadFeed(me); }
+      else if (ok(await db.from('reports').insert({ post_id: post.id, reason: 'Reported from the feed' }))) b.textContent = 'Reported';
+    });
+    const area = el('section', '', box); area.hidden = true;
+    for (const x of mine) {
+      const line = el('p', '', area); nameLink(x.author_name, x.author_id, line); line.append(' ' + x.body + ' ');
+      btn(x.author_id === me ? 'Delete' : 'Report', line, async b => {
+        if (x.author_id === me) { if (ok(await db.from('comments').delete().eq('id', x.id))) await loadFeed(me); }
+        else if (ok(await db.from('comment_reports').insert({ comment_id: x.id }))) b.textContent = 'Reported';
+      });
+    }
+    const input = el('input', '', area); input.placeholder = 'Write a comment'; input.maxLength = 500;
+    btn('Send', area, async () => {
+      if (!input.value.trim()) return say('Write something first.');
+      if (ok(await db.from('comments').insert({ post_id: post.id, body: input.value.trim() }))) await loadFeed(me);
+    });
+  }
+}
+
+async function loadExtras(user, isCompany) {
+  const [c, f] = await Promise.all([
+    db.from('companies').select('id, name').eq('verified', true).order('name'),
+    db.from('follows').select('company_id')]);
+  if (!ok(c) || !ok(f)) return;
+  const followed = new Set(f.data.map(x => x.company_id));
+  const draw = () => {
+    $('list').replaceChildren();
+    for (const co of c.data.filter(x => x.name.toLowerCase().includes($('search').value.trim().toLowerCase()))) {
+      const box = el('div', '', $('list')); el('b', co.name, box); el('br', '', box);
+      const label = () => followed.has(co.id) ? 'Following' : 'Follow';
+      btn(label(), box, async b => {
+        const r = followed.has(co.id) ? await db.from('follows').delete().eq('company_id', co.id).eq('user_id', user.id)
+                                      : await db.from('follows').insert({ company_id: co.id });
+        if (!ok(r)) return;
+        followed.has(co.id) ? followed.delete(co.id) : followed.add(co.id); b.textContent = label();
+      });
+      if (!isCompany) {
+        const file = el('input', '', box); file.type = 'file'; file.accept = '.pdf';
+        btn('Send my CV (PDF)', box, async () => {
+          const cv = file.files[0];
+          if (!cv || cv.type !== 'application/pdf' || cv.size > 2e6) return say('Choose a PDF under 2 MB.');
+          const path = user.id + '/' + Date.now() + '.pdf';
+          const up = await db.storage.from('cvs').upload(path, cv);
+          if (!ok(up)) return;
+          if (ok(await db.from('applications').insert({ company_id: co.id, cv_path: path }))) { file.value = ''; say('CV sent to ' + co.name + '.'); }
+        });
       }
-      const r = await db.from('reports').insert({ post_id: p.id, reason: 'Reported from the feed' });
-      if (r.error && r.error.code !== '23505') return say(r.error.message);
-      e.target.textContent = 'Reported'; e.target.disabled = true;
-    };
+    }
+  };
+  $('search').oninput = draw; draw();
+  if (!isCompany) return;
+  const a = await db.from('applications').select('*, profiles(full_name)').order('created_at', { ascending: false });
+  if (!ok(a)) return;
+  $('cvs').replaceChildren(); el('h2', 'CVs received', $('cvs'));
+  if (!a.data.length) el('p', 'None yet.', $('cvs'));
+  for (const x of a.data.filter(x => x.worker_id !== user.id)) {
+    const link = await db.storage.from('cvs').createSignedUrl(x.cv_path, 3600);
+    if (link.error) continue;
+    const line = el('p', (x.profiles?.full_name || 'Worker') + ' · ', $('cvs'));
+    const open = el('a', 'Open CV', line); open.href = link.data.signedUrl; open.target = '_blank'; open.rel = 'noopener';
   }
 }
 
