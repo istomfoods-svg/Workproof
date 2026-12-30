@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkProof</title>
+<style>
+body{margin:0;background:#f7f4ec;color:#14302a;font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:32px 20px}
+h1{color:#0d5c47;margin:0}
+input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-top:10px;border-radius:10px;border:2px solid #0d5c47;background:#fff;color:#14302a}
+button{background:#0d5c47;color:#fff;font-weight:700}
+button.alt{background:transparent;color:#0d5c47}
+</style>
+</head>
+<body>
+<main>
+<h1>WorkProof</h1>
+<p>Your work speaks for you</p>
+<div id="out">
+<select id="type" aria-label="Account type"><option value="worker">I’m a worker</option><option value="company">I’m a company</option></select>
+<input id="name" placeholder="Full name or company name (sign up only)">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password (8+ characters)">
+<button id="up">Sign up</button>
+<button id="in" class="alt">Log in</button>
+</div>
+<div id="home" hidden><p id="hello"></p><button id="bye" class="alt">Log out</button></div>
+<p id="msg" role="status"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase. Use the publishable (anon) key, NEVER the service role or secret key.
+const URL_ = 'https://vgdxnseoijsmlehmjuzz.supabase.co';
+const KEY = 'sb_publishable_s4sNoWHzAbZs1XKfsXqEWQ_gfiS7nwB';
+const $ = id => document.getElementById(id);
+const say = t => $('msg').textContent = t;
+const db = supabase.createClient(URL_, KEY);
+
+$('up').onclick = async () => {
+  const name = $('name').value.trim();
+  if (!name) return say('Enter your name.');
+  if ($('pass').value.length < 8) return say('Use at least 8 characters.');
+  const { error } = await db.auth.signUp({
+    email: $('email').value.trim(), password: $('pass').value,
+    options: { data: { name, type: $('type').value }, emailRedirectTo: location.origin }
+  });
+  say(error ? error.message : 'Check your email to confirm, then log in.');
+};
+
+$('in').onclick = async () => {
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $('email').value.trim(), password: $('pass').value });
+  if (error) return say(error.message);
+  show(data.user);
+};
+
+async function show(user) {
+  const { name, type } = user.user_metadata;
+  const company = type === 'company';
+  const table = company ? 'companies' : 'profiles';
+  const { data, error } = await db.from(table).select('*').eq(company ? 'owner_id' : 'id', user.id);
+  if (error) return say(error.message);
+  if (!data.length) {
+    const row = company ? { name } : { id: user.id, full_name: name };
+    const res = await db.from(table).insert(row);
+    if (res.error) return say(res.error.message);
+  }
+  $('out').hidden = true; $('home').hidden = false; say('');
+  $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
+}
+
+$('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
+db.auth.getSession().then(({ data }) => data.session && show(data.session.user));
+</script>
+</body>
+</html>
