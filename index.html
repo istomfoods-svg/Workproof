@@ -83,6 +83,24 @@ details{background:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}sum
 .float svg{position:absolute;fill:none;stroke:#009681;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.22;animation:float 7s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-22px) rotate(10deg)}}
 @keyframes blink{50%{opacity:0}}
+body{background:#f3f2ee;color:#222}h1,h2,#ask{color:#222}
+header{background:#0a66c2}body.in header{display:none}
+button{background:#0a66c2;border-color:#0a66c2}button.alt,.ghost{background:#fff!important;color:#0a66c2!important;border:1.5px solid #0a66c2!important}
+#top{background:#fff;margin:0 -18px 8px;padding:10px 18px 0;border-bottom:1px solid #ddd}
+.searchbar{margin:0;background:#eef3f8;border:0;color:#666;font-weight:400;text-align:left}
+.tabs{display:flex}.tabs button{background:none;border:0;border-radius:0;color:#666}
+#feed>div,#jobs>div,#list>div,#add,.head,.box,#card,#foryou,#listings,details{border-radius:0;box-shadow:none;margin:8px -18px 0;padding:16px 18px;background:#fff}
+#card{padding-top:0}#card::before,.head::before{background:linear-gradient(90deg,#1b5e20,#0a66c2)}
+.job{display:flex;gap:14px;border-top:1px solid #eee;padding:12px 0}.job p{margin:2px 0;color:#666}
+.logo{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:8px;background:#e8f3ea;color:#1b5e20;font-size:1.5rem;font-weight:700}
+button.name.title{color:#0a66c2;font-size:1.1rem;text-align:left}
+.mini{background:#0a66c2;color:#fff;border-radius:30px}.pre{white-space:pre-line}
+.skill,.tag.confirmed{background:#eef3f8;color:#0a66c2}
+#circles span{background:#0a66c2;border-color:#1b5e20}
+nav{left:0;right:0;bottom:0;border-radius:0;padding:4px 4px env(safe-area-inset-bottom);border-top:1px solid #ddd;box-shadow:none}
+nav button,nav button.on{background:none;color:#666;padding:6px 0;border:0}nav button.on{color:#0a66c2}
+nav i{display:block;font-style:normal;font-size:.7rem}
+.float svg{stroke:#0a66c2}
 </style>
 </head>
 <body>
@@ -105,21 +123,19 @@ details{background:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}sum
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
+<div id="top"><button data-go="companies" class="searchbar">🔍 Search companies</button><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
 <section id="t-home" class="page">
+<div id="foryou"></div>
 <div id="circles"></div>
 <textarea id="body" maxlength="1000" rows="3" placeholder="Share a work update"></textarea>
 <button id="post">Post</button>
 <div id="feed"></div>
 </section>
 <section id="t-work" class="page" hidden>
-<div id="add" hidden><h2>Add a job</h2>
-<select id="co" aria-label="Company"></select>
-<input id="title" placeholder="Your role">
-<label>Start date<input id="start" type="date"></label>
-<label>End date (leave empty if still there)<input id="end" type="date"></label>
-<button id="save">Send for confirmation</button></div>
-<h2 id="heading"></h2><div id="jobs"></div><div id="cvs"></div>
+<details id="newjob" hidden><summary>Post a job</summary></details>
+<div id="listings"></div>
 </section>
+<section id="t-detail" class="page" hidden></section>
 <section id="t-companies" class="page" hidden>
 <input id="search" placeholder="Search companies" aria-label="Search companies">
 <div id="list"></div>
@@ -128,10 +144,19 @@ details{background:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}sum
 <section id="t-me" class="page" hidden>
 <div id="card" hidden><div id="pic" class="pic"></div><b id="who"></b><div id="headline"></div><div id="stats"></div><div id="score" class="stars"></div></div>
 <p id="hello"></p>
+
+<div id="add" hidden><h2>Add a job</h2>
+<select id="co" aria-label="Company"></select>
+<input id="title" placeholder="Your role">
+<label>Start date<input id="start" type="date"></label>
+<label>End date (leave empty if still there)<input id="end" type="date"></label>
+<button id="save">Send for confirmation</button></div>
+<h2 id="heading"></h2><div id="jobs"></div><div id="cvs"></div>
+
 <div id="settings"></div>
 <button id="bye" class="alt">Log out</button>
 </section>
-<nav><button data-p="home" aria-label="Home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></button><button data-p="companies" aria-label="Search companies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5"/></svg></button><button id="plus" aria-label="New post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg></button><button data-p="work" aria-label="Work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg></button><button data-p="me" aria-label="Me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0"/></svg></button></nav>
+<nav><button data-p="home" aria-label="Home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><i>Home</i></button><button data-p="companies" aria-label="Search companies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5"/></svg><i>Network</i></button><button id="plus" aria-label="New post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg><i>Post</i></button><button data-p="work" aria-label="Work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg><i>Jobs</i></button><button data-p="me" aria-label="Me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0"/></svg><i>Profile</i></button></nav>
 </div>
 <p id="msg" role="status"></p>
 </main>
@@ -194,6 +219,8 @@ async function show(user) {
   $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
   setupMe(user, company);
   loadFeed(user.id);
+  loadListings(user, company);
+  if (company) setupPostJob(user);
   loadExtras(user, company);
   if (!company) { $('card').hidden = false; $('who').textContent = name; startWorker(); } else if (data[0]?.verified) loadJobs(true);
 }
@@ -380,6 +407,80 @@ async function setupMe(user, isCompany) {
   panel('Help and rules', d => el('p', 'Post honestly. Do not accuse named people or companies. Use Dispute on a rating you think is wrong, and Report on a bad post.', d));
 }
 
+async function loadListings(user, isCompany) {
+  const [p, s] = await Promise.all([
+    db.from('job_posts').select('*, companies(name)').order('created_at', { ascending: false }).limit(30),
+    db.from('saved_jobs').select('job_post_id')]);
+  if (!ok(p) || !ok(s)) return;
+  const saved = new Set(s.data.map(x => x.job_post_id));
+  const saveBtn = (j, parent) => {
+    const b = btn(saved.has(j.id) ? 'Saved' : 'Save', parent, async () => {
+      const r = saved.has(j.id) ? await db.from('saved_jobs').delete().eq('job_post_id', j.id).eq('user_id', user.id)
+                                : await db.from('saved_jobs').insert({ job_post_id: j.id });
+      if (!ok(r)) return;
+      saved.has(j.id) ? saved.delete(j.id) : saved.add(j.id); b.textContent = saved.has(j.id) ? 'Saved' : 'Save';
+    });
+    b.classList.add('ghost');
+  };
+  const detail = j => {
+    const page = $('t-detail'); page.replaceChildren();
+    for (const x of document.querySelectorAll('.page')) x.hidden = x !== page;
+    btn('← Job details', page, async () => document.querySelector('nav button.on').click()).classList.add('ghost');
+    const top = el('div', '', page); top.className = 'box';
+    el('h2', j.title, top); el('p', j.companies.name + ' · ' + j.location, top);
+    el('span', '✔ Verified employer', top).className = 'tag confirmed'; el('span', ' ' + j.job_type, top).className = 'skill';
+    if (j.salary) el('p', '💰 ₦' + j.salary + ' / month', top);
+    el('small', 'Posted ' + new Date(j.created_at).toLocaleDateString(), top);
+    for (const [h, text] of [['About the job', j.description], ['Requirements', j.requirements]]) if (text) {
+      const box = el('div', '', page); box.className = 'box'; el('h2', h, box); el('p', text, box).className = 'pre';
+    }
+    if (isCompany) return scrollTo(0, 0);
+    const act = el('div', '', page); act.className = 'box';
+    const file = el('input', '', act); file.type = 'file'; file.accept = '.pdf';
+    btn('Quick apply', act, async () => {
+      const cv = file.files[0];
+      if (!cv || cv.type !== 'application/pdf' || cv.size > 2e6) return say('Choose your CV: a PDF under 2 MB.');
+      const path = user.id + '/' + Date.now() + '.pdf';
+      if (!ok(await db.storage.from('cvs').upload(path, cv))) return;
+      if (ok(await db.from('applications').insert({ company_id: j.company_id, job_post_id: j.id, cv_path: path }))) { file.value = ''; say('Application sent.'); }
+    });
+    saveBtn(j, act); scrollTo(0, 0);
+  };
+  const draw = (target, list) => {
+    target.replaceChildren(); el('h2', 'Jobs for you', target);
+    if (!list.length) el('p', 'No jobs posted yet.', target);
+    for (const j of list) {
+      const row = el('div', '', target); row.className = 'job';
+      el('div', j.companies.name.charAt(0), row).className = 'logo';
+      const info = el('div', '', row);
+      const title = el('button', j.title, info); title.className = 'name title'; title.onclick = () => detail(j);
+      el('p', j.companies.name + ' · ' + j.location + ' · ' + j.job_type, info);
+      btn(isCompany ? 'View' : 'Apply', info, async () => detail(j));
+      if (!isCompany) saveBtn(j, info);
+    }
+  };
+  draw($('foryou'), p.data.slice(0, 2)); draw($('listings'), p.data);
+}
+
+async function setupPostJob(user) {
+  const r = await db.from('companies').select('id').eq('owner_id', user.id).eq('verified', true).maybeSingle();
+  if (!r.data) return;
+  const d = $('newjob'); d.hidden = false;
+  const f = {};
+  for (const [k, label, tag] of [['title', 'Job title'], ['location', 'Location'], ['job_type', 'Job type', 'select'], ['salary', 'Monthly salary (₦), e.g. 80,000 – 120,000'], ['description', 'Job description', 'textarea'], ['requirements', 'Requirements, one per line', 'textarea']]) {
+    el('label', label, d); f[k] = el(tag || 'input', '', d);
+  }
+  for (const t of ['Full-time', 'Part-time', 'Contract', 'Remote']) el('option', t, f.job_type);
+  btn('Publish job', d, async () => {
+    const row = { company_id: r.data.id };
+    for (const k in f) row[k] = f[k].value.trim();
+    if (!row.title || !row.location || !row.description) return say('Add a title, location and description.');
+    if (!ok(await db.from('job_posts').insert(row))) return;
+    for (const k in f) if (k !== 'job_type') f[k].value = '';
+    say('Job published.'); loadListings(user, true);
+  });
+}
+
 async function loadFeed(me) {
   const [p, l, c] = await Promise.all([
     db.from('posts').select('*').order('created_at', { ascending: false }).limit(30),
@@ -486,6 +587,7 @@ $('post').onclick = async () => {
   loadFeed(data.session.user.id);
 };
 
+for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => document.querySelector('nav [data-p=' + b.dataset.go + ']').click();
 $('plus').onclick = () => { document.querySelector('[data-p=home]').click(); $('body').focus(); };
 for (const b of document.querySelectorAll('nav button[data-p]')) b.onclick = () => {
   for (const x of document.querySelectorAll('nav button')) x.classList.toggle('on', x === b);
