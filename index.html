@@ -76,6 +76,8 @@ body:not(.in) #msg:empty{display:none}
 #loading svg{width:58px;height:58px;animation:pulse 1s ease-in-out infinite}
 #loading path{stroke-dasharray:44;animation:draw 1s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.14)}}@keyframes draw{from{stroke-dashoffset:44}60%,to{stroke-dashoffset:0}}
+body.resetting #welcome,body.resetting #out,body.resetting #home{display:none!important}
+#reset{padding:30px 20px}
 </style>
 
 </head>
@@ -97,6 +99,7 @@ body:not(.in) #msg:empty{display:none}
 <p><small>By signing up you agree that company reviews of your work can be seen by all WorkProof members. You can reply to or dispute them. Read our <a href="privacy.html">Privacy Policy</a>.</small></p>
 <button id="up">Sign up</button>
 <button id="in" class="alt">Log in</button>
+<button id="forgot" class="link">Forgot password?</button><br>
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
@@ -134,6 +137,11 @@ body:not(.in) #msg:empty{display:none}
 <button id="bye" class="alt">Log out</button>
 </section>
 <nav><button data-p="home" aria-label="Home" class="on">🏠<i>Home</i></button><button data-p="companies" aria-label="Search companies">👥<i>Network</i></button><button id="plus" aria-label="New post">➕<i>Post</i></button><button data-p="work" aria-label="Work">💼<i>Jobs</i></button><button data-p="me" aria-label="Me">👤<i>Profile</i></button></nav>
+</div>
+<div id="reset" hidden>
+<h2>Set a new password</h2>
+<input id="newpass" type="password" placeholder="New password (8+ characters)" autocomplete="new-password">
+<button id="savepass">Save password</button>
 </div>
 <p id="msg" role="status"></p>
 </main>
@@ -682,6 +690,26 @@ for (const b of document.querySelectorAll('nav button[data-p]')) b.onclick = () 
   for (const t of document.querySelectorAll('.tabs button')) t.classList.toggle('on', t.dataset.go === b.dataset.p);
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 't-' + b.dataset.p;
   say(''); scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+$('forgot').onclick = async () => {
+  const email = $('email').value.trim();
+  if (!email) return say('Type your email above, then tap Forgot password.');
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  say(error ? error.message : 'If that email has an account, a reset link is on its way. Check spam too.');
+};
+
+db.auth.onAuthStateChange(event => {
+  if (event !== 'PASSWORD_RECOVERY') return;
+  $('reset').hidden = false; document.body.classList.add('resetting');
+});
+
+$('savepass').onclick = async () => {
+  if ($('newpass').value.length < 8) return say('Use at least 8 characters.');
+  const { error } = await db.auth.updateUser({ password: $('newpass').value });
+  if (error) return say(error.message);
+  say('Password changed.');
+  setTimeout(() => location.replace(location.origin + location.pathname), 1200);
 };
 
 $('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
