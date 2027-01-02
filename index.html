@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WorkProof</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Bricolage+Grotesque:wght@800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:#f3f2ee;color:#222;font:15px/1.45 Inter,system-ui,sans-serif}
@@ -52,6 +52,17 @@ nav button{margin:0;padding:8px 0 6px;background:none;border:0;border-radius:0;c
 .stars{white-space:nowrap;letter-spacing:2px}
 .center{text-align:center}.overall{text-align:center;font-size:2.4rem}
 input,select,textarea{font-size:16px}
+header svg{display:block!important;width:84px;height:84px;margin:0 auto;animation:bob 3.5s ease-in-out infinite}
+header{padding:18px}
+.bar .logo-mark{flex:none;width:36px;height:36px}.bar{gap:8px}
+#welcome:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 190px);min-height:calc(100dvh - 190px);padding:10px 20px 16px}
+#welcome #ask{margin:auto 0;font:800 2.4rem/1.15 'Bricolage Grotesque',Inter,sans-serif;color:#0d5c47;min-height:3.5em;display:flex;align-items:center;justify-content:center}
+#welcome>button:not(.link){animation:bob 3s ease-in-out infinite;box-shadow:0 10px 22px #0a66c233}
+#welcome>button.alt{animation-delay:-1.5s}
+#welcome>button.link{align-self:center;margin-top:10px}
+.float svg{opacity:.28}
+@keyframes bob{50%{translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){header svg,#welcome>button{animation:none!important}}
 </style>
 
 </head>
@@ -76,7 +87,7 @@ input,select,textarea{font-size:16px}
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
-<div id="top"><div class="bar"><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search jobs and companies</button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
+<div id="top"><div class="bar"><svg class="logo-mark" viewBox="0 0 64 64" aria-label="WorkProof logo"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search jobs and companies</button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
 <section id="t-home" class="page">
 <div id="foryou"></div>
 <div id="circles"></div>
