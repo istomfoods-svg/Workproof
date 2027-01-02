@@ -66,6 +66,9 @@ header{padding:18px}
 body:not(.in) main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
 body:not(.in) #welcome:not([hidden]){flex:1;min-height:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 body:not(.in) #msg:empty{display:none}
+#card::before,.head::before{content:none}
+.cover{height:150px;margin:0 -20px;background:linear-gradient(90deg,#1b5e20,#0a66c2)}
+.pic{position:relative}
 </style>
 
 </head>
@@ -84,7 +87,7 @@ body:not(.in) #msg:empty{display:none}
 <input id="name" placeholder="Full name or company name (sign up only)">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password (8+ characters)">
-<p><small>By signing up you agree that company reviews of your work can be seen by all WorkProof members. You can reply to or dispute them.</small></p>
+<p><small>By signing up you agree that company reviews of your work can be seen by all WorkProof members. You can reply to or dispute them. Read our <a href="privacy.html">Privacy Policy</a>.</small></p>
 <button id="up">Sign up</button>
 <button id="in" class="alt">Log in</button>
 <button id="back" class="link">Back</button>
@@ -109,7 +112,7 @@ body:not(.in) #msg:empty{display:none}
 </section>
 <section id="t-profile" class="page" hidden></section>
 <section id="t-me" class="page" hidden>
-<div id="card" hidden><div id="pic" class="pic"></div><b id="who"></b><div id="headline"></div><div id="stats"></div><div id="score" class="stars"></div></div>
+<div id="card" hidden><div id="cover" class="cover"></div><div id="pic" class="pic"></div><b id="who"></b><div id="headline"></div><div id="stats"></div><div id="score" class="stars"></div></div>
 <p id="hello"></p>
 
 <div id="add" hidden><h2>Add a job</h2>
@@ -346,7 +349,8 @@ async function openProfile(id) {
   page.replaceChildren();
   btn('‹ Back', page, async () => document.querySelector('nav button.on').click());
   const head = el('div', '', page); head.className = 'head';
-  const pic = el('div', info.name.charAt(0).toUpperCase(), head); pic.className = 'pic';
+  const cover = el('div', '', head); cover.className = 'cover'; paint(cover, id, 'cover');
+  const pic = el('div', info.name.charAt(0).toUpperCase(), head); pic.className = 'pic'; paint(pic, id, 'avatar');
   el('h2', info.name, head); el('small', info.headline, head);
   if (info.headline !== 'Verified company') {
     el('h2', 'Experience', page);
@@ -374,10 +378,49 @@ async function openProfile(id) {
   scrollTo(0, 0);
 }
 
+const stamp = {};
+function paint(node, uid, kind) {
+  const url = db.storage.from('photos').getPublicUrl(uid + '/' + kind + '.jpg').data.publicUrl + (stamp[kind] ? '?t=' + stamp[kind] : '');
+  const img = new Image();
+  img.onload = () => { node.style.background = 'url("' + url + '") center/cover'; if (kind === 'avatar') node.textContent = ''; };
+  img.src = url;
+}
+
+// Redraws the picture smaller, which also removes hidden details such as where it was taken
+async function shrink(file, max) {
+  const pic = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(pic.width, pic.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(pic.width * scale); c.height = Math.round(pic.height * scale);
+  c.getContext('2d').drawImage(pic, 0, 0, c.width, c.height);
+  return new Promise(done => c.toBlob(done, 'image/jpeg', 0.82));
+}
+
+function photoPanel(box, user) {
+  for (const [kind, label, max] of [['avatar', 'Profile picture', 500], ['cover', 'Cover picture', 1200]]) {
+    el('p', label, box);
+    const input = el('input', '', box); input.type = 'file'; input.accept = 'image/*';
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      say('Uploading…');
+      try {
+        const small = await shrink(file, max);
+        const r = await db.storage.from('photos').upload(user.id + '/' + kind + '.jpg', small, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' });
+        if (r.error) return say(r.error.message);
+      } catch (e) { return say('Could not read that picture. Try another one.'); }
+      stamp[kind] = Date.now();
+      paint(kind === 'avatar' ? $('pic') : $('cover'), user.id, kind);
+      say(label + ' updated.');
+    };
+  }
+}
+
 async function setupMe(user, isCompany) {
   const card = $('card'), name = user.user_metadata.name;
   card.hidden = false; $('who').textContent = name; $('hello').hidden = true;
   $('pic').textContent = name.charAt(0).toUpperCase();
+  paint($('pic'), user.id, 'avatar'); paint($('cover'), user.id, 'cover');
   const circles = await db.from('companies').select('owner_id, name').eq('verified', true).limit(12);
   if (ok(circles)) {
     $('circles').replaceChildren();
@@ -404,6 +447,7 @@ async function setupMe(user, isCompany) {
       });
     });
   } else $('headline').textContent = 'Company';
+  panel('Photos', d => photoPanel(d, user));
   panel('Change password', d => {
     const i = el('input', '', d); i.type = 'password'; i.placeholder = 'New password (8+ characters)';
     btn('Update password', d, async () => {
@@ -500,7 +544,7 @@ async function loadFeed(me) {
   for (const post of p.data) {
     const box = el('div', '', $('feed'));
     const ph = el('div', '', box); ph.className = 'phead';
-    el('div', post.author_name.charAt(0).toUpperCase(), ph).className = 'av';
+    const av = el('div', post.author_name.charAt(0).toUpperCase(), ph); av.className = 'av'; paint(av, post.author_id, 'avatar');
     const who = el('div', '', ph); nameLink(post.author_name, post.author_id, who); el('br', '', who);
     el('small', new Date(post.created_at).toLocaleDateString(), who);
     const more = el('div', '', ph); more.className = 'more';
