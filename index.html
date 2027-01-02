@@ -69,6 +69,13 @@ body:not(.in) #msg:empty{display:none}
 #card::before,.head::before{content:none}
 .cover{height:150px;margin:0 -20px;background:linear-gradient(90deg,#1b5e20,#0a66c2)}
 .pic{position:relative}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#loading.on{opacity:1;visibility:visible}
+#loading>div{position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#fff;box-shadow:0 8px 30px #0003}
+#loading>div::before{content:"";position:absolute;inset:4px;border-radius:50%;border:5px solid #e8f3ea;border-top-color:#0d5c47;animation:spin .9s linear infinite}
+#loading svg{width:58px;height:58px;animation:pulse 1s ease-in-out infinite}
+#loading path{stroke-dasharray:44;animation:draw 1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.14)}}@keyframes draw{from{stroke-dashoffset:44}60%,to{stroke-dashoffset:0}}
 </style>
 
 </head>
@@ -130,6 +137,26 @@ body:not(.in) #msg:empty{display:none}
 </div>
 <p id="msg" role="status"></p>
 </main>
+<div id="loading" role="status" aria-label="Loading"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<script>
+// Shows the logo while the app is waiting for the server or a page is opening
+(() => {
+  const box = document.getElementById('loading'), real = window.fetch.bind(window);
+  let waiting = 0, until = 0, timer;
+  const update = () => {
+    clearTimeout(timer);
+    const left = until - Date.now();
+    box.classList.toggle('on', waiting > 0 || left > 0);
+    if (!waiting && left > 0) timer = setTimeout(update, left);
+  };
+  const show = () => { until = Date.now() + 500; update(); };
+  window.fetch = async (...args) => {
+    waiting++; show();
+    try { return await real(...args); } finally { waiting--; update(); }
+  };
+  document.addEventListener('click', e => { if (e.target.closest('nav button, .tabs button, #welcome button')) show(); }, true);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Paste your two values from Supabase. Use the publishable (anon) key, NEVER the service role or secret key.
