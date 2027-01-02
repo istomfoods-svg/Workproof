@@ -78,6 +78,7 @@ body:not(.in) #msg:empty{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.14)}}@keyframes draw{from{stroke-dashoffset:44}60%,to{stroke-dashoffset:0}}
 body.resetting #welcome,body.resetting #out,body.resetting #home{display:none!important}
 #reset{padding:30px 20px}
+body.booting header,body.booting #welcome,body.booting #out{display:none!important}
 </style>
 
 </head>
@@ -381,6 +382,7 @@ async function openProfile(id) {
   const info = who.data[0];
   if (!info) return say('Profile not available.');
   for (const p of document.querySelectorAll('.page')) p.hidden = p !== page;
+  remember('user-' + id);
   page.replaceChildren();
   btn('‹ Back', page, async () => document.querySelector('nav button.on').click());
   const head = el('div', '', page); head.className = 'head';
@@ -687,6 +689,7 @@ document.querySelector('.tabs button').classList.add('on');
 $('plus').onclick = () => { document.querySelector('[data-p=home]').click(); $('body').focus(); };
 for (const b of document.querySelectorAll('nav button[data-p]')) b.onclick = () => {
   for (const x of document.querySelectorAll('nav button')) x.classList.toggle('on', x === b);
+  remember('tab-' + b.dataset.p);
   for (const t of document.querySelectorAll('.tabs button')) t.classList.toggle('on', t.dataset.go === b.dataset.p);
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 't-' + b.dataset.p;
   say(''); scrollTo({ top: 0, behavior: 'smooth' });
@@ -713,7 +716,18 @@ $('savepass').onclick = async () => {
 };
 
 $('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
-db.auth.getSession().then(({ data }) => data.session && show(data.session.user));
+// Remember the screen in the address, so refresh stays on it
+const startAt = location.hash;
+const remember = v => history.replaceState(null, '', '#' + v);
+if (Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('auth-token'))) document.body.classList.add('booting');
+db.auth.getSession().then(async ({ data }) => {
+  try {
+    if (!data.session) return;
+    await show(data.session.user);
+    if (startAt.startsWith('#tab-')) document.querySelector('nav [data-p="' + startAt.slice(5) + '"]')?.click();
+    else if (startAt.startsWith('#user-')) await openProfile(startAt.slice(6));
+  } finally { document.body.classList.remove('booting'); }
+});
 </script>
 </body>
 </html>
