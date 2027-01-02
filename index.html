@@ -84,6 +84,19 @@ body.booting header,body.booting #welcome,body.booting #out{display:none!importa
 .postimg{display:block;width:100%;border-radius:10px;margin-top:8px}
 #finish{padding:30px 20px}
 body.booting #finish{display:none}
+.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.bar{padding:14px 16px 0;gap:12px}.bar .searchbar{padding:10px 18px;border-radius:30px;white-space:nowrap}.bar .chat{color:#222}
+#composer{background:#fff;border-radius:16px;margin:12px;padding:14px}
+#composer .row{display:flex;align-items:center;gap:10px}
+#me-av{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#dcecfb;color:#0a66c2;font-weight:700}
+#open{flex:1;margin:0;background:#fff;border-color:#ccc;color:#666;font-weight:400;text-align:left}
+#pick{width:auto;margin:0;padding:6px;background:none;border:0;color:#0a66c2}
+#foryou{background:none;padding:0 12px;margin:20px 0}#foryou h2{display:flex;justify-content:space-between;align-items:center;padding:0 6px}
+.seeall{color:#0a66c2!important;font-size:.95rem}
+#foryou .job{background:#fff;border:0;border-radius:16px;padding:16px}#foryou .job>div:last-child{flex:1}
+#foryou .logo{width:52px;height:52px}
+#feed>div{margin:0 12px 14px;border-radius:16px;padding:18px}
+nav button{color:#666}nav .ic{display:block;margin:0 auto 2px}
 </style>
 
 </head>
@@ -111,13 +124,12 @@ body.booting #finish{display:none}
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
-<div id="top"><div class="bar"><svg class="logo-mark" viewBox="0 0 64 64" aria-label="Workings logo"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search people and companies</button><button class="chat" id="bell" aria-label="Notifications">🔔<b id="unread" hidden></b></button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
+<div id="top"><div class="bar"><svg class="logo-mark" viewBox="0 0 64 64" aria-label="Workings logo"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><button data-go="companies" class="searchbar">Search</button><button class="chat" id="bell" aria-label="Notifications"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><b id="unread" hidden></b></button><button class="chat" id="chat" aria-label="Messages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg></button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
 <section id="t-home" class="page">
+<div id="composer"><div class="row"><div id="me-av" class="av">🙂</div><button id="open" type="button">Share a work update</button><button id="pick" type="button" aria-label="Add a photo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 17l5-5 4 4 3-3 4 4M9 9h.01"/></svg></button></div><div id="compose" hidden><textarea id="body" maxlength="1000" rows="3" placeholder="What’s happening at work?"></textarea><label>Add a photo <input id="postphoto" type="file" accept="image/*"></label><button id="post">Post</button></div></div>
 <div id="foryou"></div>
 <div id="circles"></div>
-<textarea id="body" maxlength="1000" rows="3" placeholder="Share a work update"></textarea>
-<label>Add a photo <input id="postphoto" type="file" accept="image/*"></label>
-<button id="post">Post</button>
+
 <div id="feed"></div>
 </section>
 <section id="t-work" class="page" hidden>
@@ -147,7 +159,7 @@ body.booting #finish{display:none}
 <div id="settings"></div>
 <button id="bye" class="alt">Log out</button>
 </section>
-<nav><button data-p="home" aria-label="Home" class="on">🏠<i>Home</i></button><button data-p="companies" aria-label="Search companies">👥<i>Network</i></button><button id="plus" aria-label="New post">➕<i>Post</i></button><button data-p="work" aria-label="Work">💼<i>Jobs</i></button><button data-p="me" aria-label="Me">👤<i>Profile</i></button></nav>
+<nav><button data-p="home" aria-label="Home" class="on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><i>Home</i></button><button data-p="companies" aria-label="Search companies"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM17 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 20c0-7 12-7 12 0M15 15c3-1 7 0 7 5"/></svg><i>Network</i></button><button id="plus" aria-label="New post"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg><i>Post</i></button><button data-p="work" aria-label="Work"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg><i>Jobs</i></button><button data-p="me" aria-label="Me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0"/></svg><i>Profile</i></button></nav>
 </div>
 <div id="reset" hidden>
 <h2>Set a new password</h2>
@@ -508,6 +520,7 @@ async function setupMe(user, isCompany) {
   card.hidden = false; $('who').textContent = name; $('hello').hidden = true;
   $('pic').textContent = name.charAt(0).toUpperCase();
   showCounts(user.id, $('follows'));
+  $('me-av').textContent = name.charAt(0).toUpperCase(); paint($('me-av'), user.id, 'avatar');
   paint($('pic'), user.id, 'avatar'); paint($('cover'), user.id, 'cover');
   const circles = await db.from('companies').select('owner_id, name').eq('verified', true).limit(12);
   if (ok(circles)) {
@@ -587,7 +600,8 @@ async function loadListings(user, isCompany) {
     saveBtn(j, act); scrollTo(0, 0);
   };
   const draw = (target, list) => {
-    target.replaceChildren(); el('h2', 'Jobs for you', target);
+    target.replaceChildren(); const h = el('h2', 'Jobs for you', target);
+    if (target.id === 'foryou') { const all = el('button', 'See all', h); all.className = 'name seeall'; all.onclick = () => document.querySelector('nav [data-p=work]').click(); }
     if (!list.length) el('p', 'No jobs posted yet.', target);
     for (const j of list) {
       const row = el('div', '', target); row.className = 'job';
@@ -596,10 +610,10 @@ async function loadListings(user, isCompany) {
       const title = el('button', j.title, info); title.className = 'name title'; title.onclick = () => detail(j);
       el('p', j.companies.name + ' · ' + j.location + ' · ' + j.job_type, info);
       btn(isCompany ? 'View' : 'Apply', info, async () => detail(j));
-      if (!isCompany) saveBtn(j, info);
+      if (!isCompany && target.id !== 'foryou') saveBtn(j, info);
     }
   };
-  draw($('foryou'), p.data.slice(0, 2)); draw($('listings'), p.data);
+  draw($('foryou'), p.data.slice(0, 1)); draw($('listings'), p.data);
 }
 
 async function setupPostJob(user) {
@@ -752,7 +766,7 @@ $('post').onclick = async () => {
     }
     const { error } = await db.from('posts').insert(row);
     if (error) return say(error.message);
-    $('body').value = ''; $('postphoto').value = ''; say('Posted.');
+    $('body').value = ''; $('postphoto').value = ''; say('Posted.'); $('compose').hidden = true;
     await loadFeed(user.id);
   } catch (e) { say('Could not use that photo. Try another one.'); }
   finally { $('post').disabled = false; }
@@ -768,7 +782,10 @@ function postImage(path, parent) {
 for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => document.querySelector('nav [data-p=' + b.dataset.go + ']').click();
 $('chat').onclick = () => say('Messages are coming soon.');
 document.querySelector('.tabs button').classList.add('on');
-$('plus').onclick = () => { document.querySelector('[data-p=home]').click(); $('body').focus(); };
+const openComposer = () => { $('compose').hidden = false; $('body').focus(); };
+$('open').onclick = openComposer;
+$('pick').onclick = () => { $('compose').hidden = false; $('postphoto').click(); };
+$('plus').onclick = () => { document.querySelector('[data-p=home]').click(); openComposer(); };
 for (const b of document.querySelectorAll('nav button[data-p]')) b.onclick = () => {
   for (const x of document.querySelectorAll('nav button')) x.classList.toggle('on', x === b);
   remember('tab-' + b.dataset.p);
