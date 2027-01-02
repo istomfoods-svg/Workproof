@@ -3,62 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WorkProof</title>
+<title>Workings</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Bricolage+Grotesque:wght@800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f4ec;color:#14302a;font:16px/1.5 system-ui,sans-serif}
-main{max-width:440px;margin:auto;padding:0 18px 48px}
-header{background:linear-gradient(160deg,#0d5c47,#13805f);color:#fff;text-align:center;margin:0 -18px 22px;padding:34px 18px 30px;border-radius:0 0 32px 32px}
-header svg{width:72px;height:72px}
-h1{margin:6px 0 0;font-size:2.2rem}header p{margin:2px 0;color:#f2d58f}
-h2{font-size:1.2rem;margin:26px 0 8px}
-input,select,button{width:100%;font:inherit;padding:14px;margin-top:10px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
-button{background:#0d5c47;border-color:#0d5c47;color:#fff;font-weight:700}
-button.alt{background:transparent;color:#0d5c47}
-#add,#jobs>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
-#add h2{margin-top:0}
-#jobs p{margin:0;font-weight:600}
-.tag{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:.85rem;font-weight:700;text-transform:capitalize;background:#fdf0d2;color:#7a5200}
-.confirmed{background:#dcf2e8;color:#0d5c47}.declined{background:#fbe3e0;color:#9b2c20}
-[hidden]{display:none!important}
-button.link{background:none;border:0;color:#5a6f68;font-weight:400}
-#welcome{padding-top:8vh}#type{display:none}
-#card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 20px #0d5c4718;font-size:1.3rem}
-.stars{color:#a86a00;font-size:1rem}small{color:#5a6f68}
-textarea{width:100%;font:inherit;padding:14px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
-#feed>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
-#feed p{white-space:pre-wrap;overflow-wrap:anywhere}
-body.in main{padding-bottom:110px}
-body.in header{padding:12px;border-radius:0;margin-bottom:12px}
-body.in header svg,body.in header p{display:none}body.in header h1{font-size:1.4rem;margin:0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #dde2df;padding:0 8px env(safe-area-inset-bottom)}
-nav button{margin:0;background:none;border:0;border-top:4px solid transparent;border-radius:0;color:#66756f;transition:color .25s,border-color .25s}
-nav button.on{color:#0d5c47;border-top-color:#0d5c47}
-#msg:not(:empty){position:sticky;bottom:80px;background:#14302a;color:#fff;padding:12px 16px;border-radius:14px;animation:up .3s}
-#feed>div::before{content:attr(data-i);display:inline-grid;place-items:center;width:40px;height:40px;margin-right:10px;border-radius:50%;background:#0d5c47;color:#fff;font-weight:700}
-#card{border-top:64px solid #0d5c47}
-.page,#welcome,#out{animation:up .35s ease both}
-#feed>div,#jobs>div{animation:up .45s ease both}
-#feed>div:nth-child(2),#jobs>div:nth-child(2){animation-delay:.08s}
-#feed>div:nth-child(n+3),#jobs>div:nth-child(n+3){animation-delay:.16s}
-header svg path{stroke-dasharray:60;animation:tick .8s .3s ease both}
-button{transition:transform .12s}button:active{transform:scale(.96)}
-.tag{animation:pop .4s ease both}
-@keyframes up{from{opacity:0;transform:translateY(14px)}}
-@keyframes tick{from{stroke-dashoffset:60}}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.mini{width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.9rem;background:#eef3f0;border:0;color:#0d5c47}
-#list>div{background:#fff;border-radius:20px;padding:16px;margin-top:12px;animation:up .35s ease both}
-.pop{animation:pop .35s}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f2ee;color:#222;font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:0 0 90px;overflow-x:hidden}
+h1{margin:0}h2{font-size:1.15rem;margin:0 0 10px}p{margin:6px 0}small{color:#888}
+header{background:#fff;color:#0a66c2;text-align:center;padding:24px}header svg{display:none}body.in header{display:none}
+input,select,textarea,button{width:100%;font:inherit;padding:12px 14px;margin:6px 0;border:1px solid #ccc;border-radius:8px;background:#fff;color:#222}
+button{background:#0a66c2;border-color:#0a66c2;color:#fff;font-weight:600;border-radius:30px}
+button.alt,button.ghost{background:#fff;color:#0a66c2;border-color:#0a66c2}
+button.link,button.name{background:none;border:0;color:#222;padding:0;margin:0;width:auto;text-align:left}
+#out,#msg{padding:0 20px}#msg:not(:empty){position:fixed;left:12px;right:12px;bottom:80px;z-index:9;background:#222;color:#fff;padding:12px;border-radius:10px}
+.mini{width:auto;padding:6px 22px;margin:8px 8px 0 0}
+.box,#feed>div,#jobs>div,#list>div,#add,.head,#card,#foryou,#listings,details{background:#fff;padding:16px 20px;margin:0 0 10px}
+#top{background:#fff;margin-bottom:10px;border-bottom:1px solid #ddd}
+.bar{display:flex;gap:12px;align-items:center;padding:12px 20px 0}
+.bar button{margin:0;width:auto;border:0}.bar .searchbar{flex:1;border-radius:8px;background:#eef3f8;color:#777;font-weight:400;text-align:left}
+.bar .round{width:48px;height:48px;padding:0;border-radius:50%;background:#dcecfb;font-size:1.4rem}.bar .chat{background:none;padding:0;font-size:1.6rem}
+.tabs{display:flex}.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#777;margin:6px 0 0}.tabs button.on{color:#0a66c2;border-color:#0a66c2}
+.phead{display:flex;gap:12px;align-items:center}.phead .av{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e8f3ea;color:#1b5e20;font-weight:700;font-size:1.2rem}
+.phead .more{margin-left:auto}.phead .more button{margin:0;padding:4px 10px;border:0;background:none;color:#888;font-size:.8rem}
+.acts{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:10px}
+.acts button{width:auto;margin:0;padding:10px 4px 0;background:none;border:0;color:#555;font-size:.9rem}
+.job{display:flex;gap:16px;border-top:1px solid #eee;padding:14px 0}.job p{color:#666}.logo{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:8px;background:#e8f3ea;color:#1b5e20;font-size:1.5rem;font-weight:700}
+button.name.title{color:#0a66c2;font-size:1.05rem}.pre{white-space:pre-line}
+.tag,.skill{display:inline-block;border-radius:30px;padding:4px 14px;margin:4px 6px 0 0;font-size:.85rem;background:#eef3f8;color:#0a66c2;text-transform:capitalize}
+.tag.confirmed{background:#e8f3ea;color:#1b5e20}.tag.pending{background:#fff4d6;color:#7a5200}
+#card,.head{padding-top:0;overflow:hidden}#card::before,.head::before{content:"";display:block;height:150px;margin:0 -20px;background:linear-gradient(90deg,#1b5e20,#0a66c2)}
+.pic{display:grid;place-items:center;width:120px;height:120px;margin-top:-50px;border:5px solid #fff;border-radius:50%;background:#dcecfb;color:#0a66c2;font-size:2.6rem;font-weight:700}
+#who{display:block;font-size:1.5rem}#headline,#stats{color:#666}.stars{color:#f5a623}
+.pickrow{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.picks button{width:auto;margin:0;padding:0 2px;background:none;border:0;font-size:1.5rem;color:#ccc}.picks button.on{color:#f5a623}
+.score{display:flex;gap:18px;align-items:center}.big{font-size:3rem;font-weight:700;line-height:1}
+.meter{display:grid;grid-template-columns:90px 1fr 28px;gap:8px;align-items:center;font-size:.85rem}.meter i{height:10px;border-radius:9px;background:#e5e5e5;overflow:hidden}.meter b{display:block;height:100%;background:#f5a623}
+.quote{background:#f3f2ee;border-radius:10px;padding:10px 12px}
+#circles{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+nav button{margin:0;padding:8px 0 6px;background:none;border:0;border-radius:0;color:#666;font-size:1.4rem}nav button.on{color:#0a66c2}nav i{display:block;font-style:normal;font-size:.72rem}
+#welcome{position:relative;min-height:60vh;padding:20px}#welcome>button{position:relative}#ask{position:relative;text-align:center;font-size:1.6rem;min-height:2.6em}#type{display:none}
+.float{position:absolute;inset:0;overflow:hidden;pointer-events:none}.float svg{position:absolute;fill:none;stroke:#0a66c2;stroke-width:1.6;opacity:.2;animation:float 7s ease-in-out infinite}
+.page{animation:up .3s ease both}
+@keyframes float{50%{transform:translateY(-22px) rotate(10deg)}}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.picks{display:flex;flex-direction:row;flex-wrap:nowrap;flex:none}
+.picks button{flex:none;width:auto!important;line-height:1}
+.stars{white-space:nowrap;letter-spacing:2px}
+.center{text-align:center}.overall{text-align:center;font-size:2.4rem}
+input,select,textarea{font-size:16px}
+header svg{display:block!important;width:84px;height:84px;margin:0 auto;animation:bob 3.5s ease-in-out infinite}
+header{padding:18px}
+.bar .logo-mark{flex:none;width:36px;height:36px}.bar{gap:8px}
+#welcome:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 190px);min-height:calc(100dvh - 190px);padding:10px 20px 16px}
+#welcome #ask{margin:auto 0;font:800 2.4rem/1.15 'Bricolage Grotesque',Inter,sans-serif;color:#0d5c47;min-height:3.5em;display:flex;align-items:center;justify-content:center}
+#welcome>button:not(.link){animation:bob 3s ease-in-out infinite;box-shadow:0 10px 22px #0a66c233}
+#welcome>button.alt{animation-delay:-1.5s}
+#welcome>button.link{align-self:center;margin-top:10px}
+.float svg{opacity:.28}
+@keyframes bob{50%{translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){header svg,#welcome>button{animation:none!important}}
+body:not(.in) main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}
+body:not(.in) #welcome:not([hidden]){flex:1;min-height:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+body:not(.in) #msg:empty{display:none}
+#card::before,.head::before{content:none}
+.cover{height:150px;margin:0 -20px;background:linear-gradient(90deg,#1b5e20,#0a66c2)}
+.pic{position:relative}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#loading.on{opacity:1;visibility:visible}
+#loading>div{position:relative;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#fff;box-shadow:0 8px 30px #0003}
+#loading>div::before{content:"";position:absolute;inset:4px;border-radius:50%;border:5px solid #e8f3ea;border-top-color:#0d5c47;animation:spin .9s linear infinite}
+#loading svg{width:58px;height:58px;animation:pulse 1s ease-in-out infinite}
+#loading path{stroke-dasharray:44;animation:draw 1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.14)}}@keyframes draw{from{stroke-dashoffset:44}60%,to{stroke-dashoffset:0}}
+body.resetting #welcome,body.resetting #out,body.resetting #home{display:none!important}
+#reset{padding:30px 20px}
+body.booting header,body.booting #welcome,body.booting #out{display:none!important}
+#bell{position:relative}#unread{position:absolute;top:-4px;right:-6px;min-width:18px;border-radius:9px;background:#d92d20;color:#fff;font-size:.7rem;line-height:18px}
+.box.new{background:#eaf3fd;border-left:4px solid #0a66c2}
+.postimg{display:block;width:100%;border-radius:10px;margin-top:8px}
+#finish{padding:30px 20px}
+body.booting #finish{display:none}
 </style>
+
 </head>
 <body>
 <main>
-<header><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#fff" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#fff"/><path d="M20 36l9 9 16-18" fill="none" stroke="#e0a020" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>WorkProof</h1><p>Your work speaks for you</p></header>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#e0a020" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>Workings</h1><p>Show your workings</p></header>
 <div id="welcome">
+<div class="float" aria-hidden="true"><svg viewBox="0 0 24 24" style="left:2%;top:4%;width:48px;animation-delay:-0s"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg><svg viewBox="0 0 24 24" style="left:82%;top:10%;width:40px;animation-delay:-2s"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><svg viewBox="0 0 24 24" style="left:12%;top:42%;width:34px;animation-delay:-4s"><path d="M4 12l5 5L20 6"/></svg><svg viewBox="0 0 24 24" style="left:78%;top:48%;width:56px;animation-delay:-1s"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0"/></svg><svg viewBox="0 0 24 24" style="left:4%;top:76%;width:52px;animation-delay:-3s"><path d="M4 21V3h10v18M14 9h6v12H2M7 7h4M7 11h4M7 15h4"/></svg><svg viewBox="0 0 24 24" style="left:46%;top:88%;width:36px;animation-delay:-5s"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg><svg viewBox="0 0 24 24" style="left:86%;top:82%;width:44px;animation-delay:-6s"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><svg viewBox="0 0 24 24" style="left:44%;top:0%;width:30px;animation-delay:-2.5s"><path d="M4 12l5 5L20 6"/></svg></div>
+<h2 id="ask" aria-label="Are you a worker or a company?"><span aria-hidden="true"></span></h2>
 <button data-t="worker">I’m a worker</button>
 <button data-t="company" class="alt">I’m a company</button>
+<button class="google ghost" type="button">Continue with Google</button>
 <button data-t="" class="link">Already have an account? Log in</button>
 </div>
 <div id="out" hidden>
@@ -66,17 +103,39 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 <input id="name" placeholder="Full name or company name (sign up only)">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password (8+ characters)">
+<p><small>By signing up you agree that company reviews of your work can be seen by all Workings members. You can reply to or dispute them. Read our <a href="privacy.html">Privacy Policy</a>.</small></p>
+<button class="google ghost" type="button">Continue with Google</button>
 <button id="up">Sign up</button>
 <button id="in" class="alt">Log in</button>
+<button id="forgot" class="link">Forgot password?</button><br>
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
+<div id="top"><div class="bar"><svg class="logo-mark" viewBox="0 0 64 64" aria-label="Workings logo"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search people and companies</button><button class="chat" id="bell" aria-label="Notifications">🔔<b id="unread" hidden></b></button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
 <section id="t-home" class="page">
+<div id="foryou"></div>
+<div id="circles"></div>
 <textarea id="body" maxlength="1000" rows="3" placeholder="Share a work update"></textarea>
+<label>Add a photo <input id="postphoto" type="file" accept="image/*"></label>
 <button id="post">Post</button>
 <div id="feed"></div>
 </section>
 <section id="t-work" class="page" hidden>
+<details id="newjob" hidden><summary>Post a job</summary></details>
+<div id="listings"></div>
+</section>
+<section id="t-alerts" class="page" hidden></section>
+<section id="t-detail" class="page" hidden></section>
+<section id="t-companies" class="page" hidden>
+<input id="search" placeholder="Search people and companies" aria-label="Search people and companies">
+<div id="people"></div>
+<div id="list"></div>
+</section>
+<section id="t-profile" class="page" hidden></section>
+<section id="t-me" class="page" hidden>
+<div id="card" hidden><div id="cover" class="cover"></div><div id="pic" class="pic"></div><b id="who"></b><div id="headline"></div><div id="stats"></div><div id="follows"></div><div id="score" class="stars"></div></div>
+<p id="hello"></p>
+
 <div id="add" hidden><h2>Add a job</h2>
 <select id="co" aria-label="Company"></select>
 <input id="title" placeholder="Your role">
@@ -84,20 +143,47 @@ button{transition:transform .12s}button:active{transform:scale(.96)}
 <label>End date (leave empty if still there)<input id="end" type="date"></label>
 <button id="save">Send for confirmation</button></div>
 <h2 id="heading"></h2><div id="jobs"></div><div id="cvs"></div>
-</section>
-<section id="t-companies" class="page" hidden>
-<input id="search" placeholder="Search companies" aria-label="Search companies">
-<div id="list"></div>
-</section>
-<section id="t-me" class="page" hidden>
-<div id="card" hidden><b id="who"></b><div id="score" class="stars"></div></div>
-<p id="hello"></p>
+
+<div id="settings"></div>
 <button id="bye" class="alt">Log out</button>
 </section>
-<nav><button data-p="home" class="on">Home</button><button data-p="companies">Companies</button><button data-p="work">Work</button><button data-p="me">Me</button></nav>
+<nav><button data-p="home" aria-label="Home" class="on">🏠<i>Home</i></button><button data-p="companies" aria-label="Search companies">👥<i>Network</i></button><button id="plus" aria-label="New post">➕<i>Post</i></button><button data-p="work" aria-label="Work">💼<i>Jobs</i></button><button data-p="me" aria-label="Me">👤<i>Profile</i></button></nav>
+</div>
+<div id="reset" hidden>
+<h2>Set a new password</h2>
+<input id="newpass" type="password" placeholder="New password (8+ characters)" autocomplete="new-password">
+<button id="savepass">Save password</button>
+</div>
+<div id="finish" hidden>
+<h2>One last step</h2>
+<select id="ftype" aria-label="Account type"><option value="worker">I’m a worker</option><option value="company">I’m a company</option></select>
+<input id="fname" placeholder="Full name or company name">
+<p><small>By continuing you agree that company reviews of your work can be seen by all members. Read our <a href="privacy.html">Privacy Policy</a>.</small></p>
+<button id="fsave">Continue</button>
 </div>
 <p id="msg" role="status"></p>
 </main>
+<div id="loading" role="status" aria-label="Loading"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<script>
+// Shows the logo while the app is waiting for the server or a page is opening
+(() => {
+  const box = document.getElementById('loading'), real = window.fetch.bind(window);
+  let waiting = 0, until = 0, timer;
+  const update = () => {
+    clearTimeout(timer);
+    const left = until - Date.now();
+    box.classList.toggle('on', waiting > 0 || left > 0);
+    if (!waiting && left > 0) timer = setTimeout(update, left);
+  };
+  const show = () => { until = Date.now() + 500; update(); };
+  window.fetch = async (...args) => {
+    if (String(args[0]?.url || args[0]).includes('/notifications')) return real(...args);
+    waiting++; show();
+    try { return await real(...args); } finally { waiting--; update(); }
+  };
+  document.addEventListener('click', e => { if (e.target.closest('nav button, .tabs button, #welcome button')) show(); }, true);
+})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Paste your two values from Supabase. Use the publishable (anon) key, NEVER the service role or secret key.
@@ -107,7 +193,15 @@ const $ = id => document.getElementById(id);
 const say = t => $('msg').textContent = t;
 const db = supabase.createClient(URL_, KEY);
 
-for (const b of document.querySelectorAll('#welcome button')) b.onclick = () => {
+(() => {
+  const text = 'Are you a worker or a company?', out = $('ask').firstChild;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { out.textContent = text; return; }
+  let n = 0;
+  const type = () => { out.textContent = text.slice(0, ++n); if (n < text.length) setTimeout(type, 70); };
+  setTimeout(type, 500);
+})();
+
+for (const b of document.querySelectorAll('#welcome button[data-t]')) b.onclick = () => {
   const t = b.dataset.t;
   if (t) $('type').value = t;
   $('name').placeholder = t === 'company' ? 'Company name' : 'Full name';
@@ -135,7 +229,13 @@ $('in').onclick = async () => {
 };
 
 async function show(user) {
-  const { name, type } = user.user_metadata;
+  const m = user.user_metadata, type = m.type, name = m.display_name || m.name;
+  if (!type) {
+    $('welcome').hidden = $('out').hidden = true; $('finish').hidden = false;
+    $('fname').value = m.full_name || m.name || '';
+    return;
+  }
+  $('finish').hidden = true;
   const company = type === 'company';
   const table = company ? 'companies' : 'profiles';
   const { data, error } = await db.from(table).select('*').eq(company ? 'owner_id' : 'id', user.id);
@@ -147,7 +247,10 @@ async function show(user) {
   }
   $('welcome').hidden = $('out').hidden = true; $('home').hidden = false; document.body.classList.add('in'); say('');
   $('hello').textContent = 'Welcome, ' + name + (company && !data[0]?.verified ? '. Your company is waiting for verification.' : '.');
+  setupMe(user, company);
   loadFeed(user.id);
+  loadListings(user, company);
+  if (company) setupPostJob(user);
   loadExtras(user, company);
   if (!company) { $('card').hidden = false; $('who').textContent = name; startWorker(); } else if (data[0]?.verified) loadJobs(true);
 }
@@ -155,26 +258,65 @@ async function show(user) {
 const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
 
 const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
-const FIELDS = [['punctuality', 'Punctuality'], ['quality', 'Quality of work'], ['teamwork', 'Teamwork'], ['reliability', 'Reliability']];
+const FIELDS = [['quality', 'Quality of work'], ['punctuality', 'Punctuality'], ['teamwork', 'Communication'], ['reliability', 'Honesty']];
 const avg = r => FIELDS.reduce((t, [k]) => t + r[k], 0) / 4;
 
 function rateForm(job, box) {
-  const who = el('input', '', box); who.placeholder = 'Your job title, e.g. Operations Manager';
-  const picks = FIELDS.map(([key, label]) => {
-    const l = el('label', label, box), sel = el('select', '', l);
-    el('option', 'Choose stars', sel).value = '';
-    for (let n = 5; n > 0; n--) el('option', stars(n), sel).value = n;
-    return [key, sel];
-  });
-  el('button', 'Submit rating', box).onclick = async e => {
-    if (!who.value.trim() || picks.some(([, x]) => !x.value)) return say('Enter your job title and all four scores.');
+  const who = el('input', '', box); who.placeholder = 'Your job title, e.g. HR Manager';
+  const scores = {};
+  el('p', 'Overall rating', box).className = 'center';
+  const overall = el('div', '☆☆☆☆☆', box); overall.className = 'stars overall';
+  for (const [key, label] of FIELDS) {
+    const row = el('div', '', box); row.className = 'pickrow'; el('span', label, row);
+    const group = el('span', '', row); group.className = 'picks';
+    const all = [1, 2, 3, 4, 5].map(n => {
+      const b = el('button', '★', group); b.setAttribute('aria-label', label + ' ' + n);
+      b.onclick = () => { scores[key] = n; all.forEach((x, i) => x.classList.toggle('on', i < n));
+        const v = Object.values(scores); overall.textContent = stars(v.reduce((a, c) => a + c, 0) / v.length); };
+      return b;
+    });
+  }
+  el('p', 'Would you hire again?', box);
+  const again = el('select', '', box);
+  for (const [v, t] of [['', 'Choose'], ['true', 'Yes'], ['false', 'No']]) el('option', t, again).value = v;
+  const review = el('textarea', '', box); review.maxLength = 600; review.placeholder = 'Write a review. Keep it honest and factual.';
+  el('button', 'Submit review', box).onclick = async e => {
+    if (!who.value.trim() || Object.keys(scores).length < 4 || !again.value) return say('Enter your title, all stars and hire again.');
     e.target.disabled = true;
-    const row = { job_id: job.id, rater_title: who.value.trim() };
-    for (const [k, x] of picks) row[k] = Number(x.value);
-    const { error } = await db.from('ratings').insert(row);
+    const { error } = await db.from('ratings').insert({ job_id: job.id, rater_title: who.value.trim(), hire_again: again.value === 'true', review: review.value.trim() || null, ...scores });
     if (error) { e.target.disabled = false; return say(error.message); }
-    say('Rating saved.'); loadJobs(true);
+    say('Review submitted.'); loadJobs(true);
   };
+}
+
+function ratingSummary(jobs, page, own) {
+  const list = jobs.flatMap(j => [].concat(j.ratings || []).filter(r => !r.disputed).map(r => ({ r, j })));
+  if (!list.length) return;
+  const mean = f => list.reduce((t, x) => t + f(x.r), 0) / list.length;
+  const box = el('div', '', page); box.className = 'box';
+  const top = el('div', '', box); top.className = 'score';
+  const left = el('div', '', top); el('div', mean(avg).toFixed(1), left).className = 'big';
+  el('div', stars(mean(avg)), left).className = 'stars'; el('small', list.length + ' reviews', left);
+  const right = el('div', '', top); right.style.flex = 1;
+  for (const [k, label] of FIELDS) {
+    const m = el('div', '', right); m.className = 'meter'; el('span', label.split(' ')[0], m);
+    el('b', '', el('i', '', m)).style.width = mean(r => r[k]) * 20 + '%'; el('span', mean(r => r[k]).toFixed(1), m);
+  }
+  const asked = list.filter(x => x.r.hire_again !== null);
+  if (asked.length) el('span', Math.round(100 * asked.filter(x => x.r.hire_again).length / asked.length) + '% would hire again', box).className = 'tag confirmed';
+  const reviews = el('div', '', page); reviews.className = 'box'; el('h2', 'Reviews', reviews);
+  for (const { r, j } of list) {
+    el('b', (j.companies?.name || 'Company') + ' · ' + r.rater_title, reviews);
+    el('div', stars(avg(r)), reviews).className = 'stars';
+    if (r.review) el('p', r.review, reviews);
+    if (r.reply) el('p', 'Reply: ' + r.reply, reviews).className = 'quote';
+    else if (own) {
+      const i = el('input', '', reviews); i.placeholder = 'Reply to this review';
+      btn('Reply', reviews, async () => {
+        if (i.value.trim() && ok(await db.rpc('reply_rating', { rid: r.id, msg: i.value.trim() }))) say('Reply posted. Reopen the profile to see it.');
+      });
+    }
+  }
 }
 
 function disputeForm(rating, box) {
@@ -197,6 +339,11 @@ async function loadJobs(company) {
     const all = data.flatMap(j => [].concat(j.ratings || [])).filter(r => !r.disputed);
     const score = all.length ? all.reduce((t, r) => t + avg(r), 0) / all.length : 0;
     $('score').textContent = all.length ? stars(score) + '  ' + score.toFixed(1) + ' · ' + all.length + ' rating' + (all.length > 1 ? 's' : '') : 'No ratings yet';
+  }
+  if (!company) {
+    const done = data.filter(j => j.status === 'confirmed');
+    const years = done.reduce((t, j) => t + (new Date(j.end_date || Date.now()) - new Date(j.start_date)) / 31557600000, 0);
+    $('stats').textContent = done.length + ' confirmed job' + (done.length === 1 ? '' : 's') + ' · ' + years.toFixed(1) + ' years';
   }
   if (!data.length) el('p', 'Nothing yet.', $('jobs'));
   for (const j of data) {
@@ -245,6 +392,235 @@ function btn(text, parent, fn) {
 }
 const ok = r => { if (r.error && r.error.code !== '23505') { say(r.error.message); return false; } return true; };
 
+function nameLink(name, id, parent) {
+  const a = el('button', name, parent); a.className = 'name'; a.onclick = () => openProfile(id);
+}
+
+async function showCounts(uid, node) {
+  const r = await db.rpc('follow_counts', { uid });
+  if (r.error || !r.data.length) return;
+  node.textContent = r.data[0].followers + ' followers · ' + r.data[0].following + ' following';
+}
+
+async function followButton(uid, isCompany, me, parent, counts) {
+  let table = 'people_follows', col = 'followed_id', mine = 'follower_id', target = uid;
+  if (isCompany) {
+    const c = await db.from('companies').select('id').eq('owner_id', uid).eq('verified', true).limit(1);
+    if (!ok(c) || !c.data.length) return;
+    table = 'follows'; col = 'company_id'; mine = 'user_id'; target = c.data[0].id;
+  }
+  const r = await db.from(table).select(col).eq(mine, me).eq(col, target);
+  if (!ok(r)) return;
+  let on = r.data.length > 0;
+  const b = btn(on ? 'Following' : 'Follow', parent, async () => {
+    const q = on ? await db.from(table).delete().eq(mine, me).eq(col, target) : await db.from(table).insert({ [col]: target });
+    if (!ok(q)) return;
+    on = !on; b.textContent = on ? 'Following' : 'Follow'; showCounts(uid, counts);
+  });
+}
+
+async function openProfile(id) {
+  const page = $('t-profile');
+  const [who, jobs, posts] = await Promise.all([
+    db.rpc('public_profile', { uid: id }),
+    db.from('jobs').select('*, companies(name), ratings(*)').eq('worker_id', id).order('start_date', { ascending: false }),
+    db.from('posts').select('*').eq('author_id', id).order('created_at', { ascending: false }).limit(20)]);
+  if (!ok(who) || !ok(jobs) || !ok(posts)) return;
+  const info = who.data[0];
+  if (!info) return say('Profile not available.');
+  for (const p of document.querySelectorAll('.page')) p.hidden = p !== page;
+  remember('user-' + id);
+  page.replaceChildren();
+  btn('‹ Back', page, async () => document.querySelector('nav button.on').click());
+  const head = el('div', '', page); head.className = 'head';
+  const cover = el('div', '', head); cover.className = 'cover'; paint(cover, id, 'cover');
+  const pic = el('div', info.name.charAt(0).toUpperCase(), head); pic.className = 'pic'; paint(pic, id, 'avatar');
+  el('h2', info.name, head); el('small', info.headline, head);
+  const counts = el('p', '', head); showCounts(id, counts);
+  const viewer = (await db.auth.getSession()).data.session.user.id;
+  if (viewer !== id) await followButton(id, info.headline === 'Verified company', viewer, head, counts);
+  if (info.headline !== 'Verified company') {
+    el('h2', 'Experience', page);
+    if (!jobs.data.length) el('p', 'Nothing you are allowed to see yet.', page);
+    const me = (await db.auth.getSession()).data.session.user.id;
+    ratingSummary(jobs.data, page, me === id);
+    for (const j of jobs.data) {
+      const box = el('div', '', page); box.className = 'box';
+      el('b', j.companies?.name || 'Company', box); el('br', '', box);
+      el('small', j.title + ' · ' + j.start_date + ' to ' + (j.end_date || 'now'), box); el('br', '', box);
+      el('span', j.status, box).className = 'tag ' + j.status;
+      const r = [].concat(j.ratings || [])[0];
+      if (r && !r.disputed) el('div', stars(avg(r)) + ' ' + avg(r).toFixed(1), box).className = 'stars';
+    }
+  }
+  const extra = await db.from('profiles').select('*').eq('id', id).maybeSingle();
+  if (extra.data?.about) { el('h2', 'About', page); el('div', extra.data.about, page).className = 'box'; }
+  if (extra.data?.skills) {
+    el('h2', 'Skills', page);
+    for (const k of extra.data.skills.split(',')) if (k.trim()) el('span', k.trim(), page).className = 'skill';
+  }
+  el('h2', 'Posts', page);
+  if (!posts.data.length) el('p', 'No posts yet.', page);
+  for (const p of posts.data) { const d = el('div', p.body, page); d.className = 'box'; postImage(p.photo, d); }
+  scrollTo(0, 0);
+}
+
+const stamp = {};
+function paint(node, uid, kind) {
+  const url = db.storage.from('photos').getPublicUrl(uid + '/' + kind + '.jpg').data.publicUrl + (stamp[kind] ? '?t=' + stamp[kind] : '');
+  const img = new Image();
+  img.onload = () => { node.style.background = 'url("' + url + '") center/cover'; if (kind === 'avatar') node.textContent = ''; };
+  img.src = url;
+}
+
+// Redraws the picture smaller, which also removes hidden details such as where it was taken
+async function shrink(file, max) {
+  const pic = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(pic.width, pic.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(pic.width * scale); c.height = Math.round(pic.height * scale);
+  c.getContext('2d').drawImage(pic, 0, 0, c.width, c.height);
+  return new Promise(done => c.toBlob(done, 'image/jpeg', 0.82));
+}
+
+function photoPanel(box, user) {
+  for (const [kind, label, max] of [['avatar', 'Profile picture', 500], ['cover', 'Cover picture', 1200]]) {
+    el('p', label, box);
+    const input = el('input', '', box); input.type = 'file'; input.accept = 'image/*';
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      say('Uploading…');
+      try {
+        const small = await shrink(file, max);
+        const r = await db.storage.from('photos').upload(user.id + '/' + kind + '.jpg', small, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' });
+        if (r.error) return say(r.error.message);
+      } catch (e) { return say('Could not read that picture. Try another one.'); }
+      stamp[kind] = Date.now();
+      paint(kind === 'avatar' ? $('pic') : $('cover'), user.id, kind);
+      say(label + ' updated.');
+    };
+  }
+}
+
+async function setupMe(user, isCompany) {
+  const card = $('card'), name = user.user_metadata.display_name || user.user_metadata.name;
+  card.hidden = false; $('who').textContent = name; $('hello').hidden = true;
+  $('pic').textContent = name.charAt(0).toUpperCase();
+  showCounts(user.id, $('follows'));
+  paint($('pic'), user.id, 'avatar'); paint($('cover'), user.id, 'cover');
+  const circles = await db.from('companies').select('owner_id, name').eq('verified', true).limit(12);
+  if (ok(circles)) {
+    $('circles').replaceChildren();
+    for (const c of circles.data) {
+      const b = el('button', '', $('circles')); b.onclick = () => openProfile(c.owner_id);
+      el('span', c.name.charAt(0).toUpperCase(), b); el('small', c.name.split(' ')[0], b);
+    }
+  }
+  $('settings').replaceChildren();
+  el('h2', 'Settings', $('settings'));
+  const panel = (title, build) => {
+    const d = el('details', '', $('settings')); el('summary', title, d); build(d);
+  };
+  if (!isCompany) {
+    const r = await db.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    if (r.data) $('headline').textContent = [r.data.job_title, r.data.location].filter(Boolean).join(' · ');
+    panel('Edit profile', d => {
+      const fields = [['job_title', 'Job title'], ['location', 'Town or city'], ['about', 'About you'], ['skills', 'Skills, separated by commas']].map(([k, label]) => {
+        const i = el('input', '', d); i.placeholder = label; i.value = r.data?.[k] || ''; i.maxLength = 300; return [k, i];
+      });
+      btn('Save', d, async () => {
+        const row = Object.fromEntries(fields.map(([k, i]) => [k, i.value.trim()]));
+        if (ok(await db.from('profiles').update(row).eq('id', user.id))) { say('Profile saved.'); $('headline').textContent = [row.job_title, row.location].filter(Boolean).join(' · '); }
+      });
+    });
+  } else $('headline').textContent = 'Company';
+  panel('Photos', d => photoPanel(d, user));
+  panel('Change password', d => {
+    const i = el('input', '', d); i.type = 'password'; i.placeholder = 'New password (8+ characters)';
+    btn('Update password', d, async () => {
+      if (i.value.length < 8) return say('Use at least 8 characters.');
+      if (ok(await db.auth.updateUser({ password: i.value }))) { i.value = ''; say('Password changed.'); }
+    });
+  });
+  panel('Email', d => el('p', user.email, d));
+  panel('Help and rules', d => el('p', 'Post honestly. Do not accuse named people or companies. Use Dispute on a rating you think is wrong, and Report on a bad post.', d));
+}
+
+async function loadListings(user, isCompany) {
+  const [p, s] = await Promise.all([
+    db.from('job_posts').select('*, companies(name)').order('created_at', { ascending: false }).limit(30),
+    db.from('saved_jobs').select('job_post_id')]);
+  if (!ok(p) || !ok(s)) return;
+  const saved = new Set(s.data.map(x => x.job_post_id));
+  const saveBtn = (j, parent) => {
+    const b = btn(saved.has(j.id) ? 'Saved' : 'Save', parent, async () => {
+      const r = saved.has(j.id) ? await db.from('saved_jobs').delete().eq('job_post_id', j.id).eq('user_id', user.id)
+                                : await db.from('saved_jobs').insert({ job_post_id: j.id });
+      if (!ok(r)) return;
+      saved.has(j.id) ? saved.delete(j.id) : saved.add(j.id); b.textContent = saved.has(j.id) ? 'Saved' : 'Save';
+    });
+    b.classList.add('ghost');
+  };
+  const detail = j => {
+    const page = $('t-detail'); page.replaceChildren();
+    for (const x of document.querySelectorAll('.page')) x.hidden = x !== page;
+    btn('← Job details', page, async () => document.querySelector('nav button.on').click()).classList.add('ghost');
+    const top = el('div', '', page); top.className = 'box';
+    el('h2', j.title, top); el('p', j.companies.name + ' · ' + j.location, top);
+    el('span', '✔ Verified employer', top).className = 'tag confirmed'; el('span', ' ' + j.job_type, top).className = 'skill';
+    if (j.salary) el('p', '💰 ₦' + j.salary + ' / month', top);
+    el('small', 'Posted ' + new Date(j.created_at).toLocaleDateString(), top);
+    for (const [h, text] of [['About the job', j.description], ['Requirements', j.requirements]]) if (text) {
+      const box = el('div', '', page); box.className = 'box'; el('h2', h, box); el('p', text, box).className = 'pre';
+    }
+    if (isCompany) return scrollTo(0, 0);
+    const act = el('div', '', page); act.className = 'box';
+    const file = el('input', '', act); file.type = 'file'; file.accept = '.pdf';
+    btn('Quick apply', act, async () => {
+      const cv = file.files[0];
+      if (!cv || cv.type !== 'application/pdf' || cv.size > 2e6) return say('Choose your CV: a PDF under 2 MB.');
+      const path = user.id + '/' + Date.now() + '.pdf';
+      if (!ok(await db.storage.from('cvs').upload(path, cv))) return;
+      if (ok(await db.from('applications').insert({ company_id: j.company_id, job_post_id: j.id, cv_path: path }))) { file.value = ''; say('Application sent.'); }
+    });
+    saveBtn(j, act); scrollTo(0, 0);
+  };
+  const draw = (target, list) => {
+    target.replaceChildren(); el('h2', 'Jobs for you', target);
+    if (!list.length) el('p', 'No jobs posted yet.', target);
+    for (const j of list) {
+      const row = el('div', '', target); row.className = 'job';
+      el('div', j.companies.name.charAt(0), row).className = 'logo';
+      const info = el('div', '', row);
+      const title = el('button', j.title, info); title.className = 'name title'; title.onclick = () => detail(j);
+      el('p', j.companies.name + ' · ' + j.location + ' · ' + j.job_type, info);
+      btn(isCompany ? 'View' : 'Apply', info, async () => detail(j));
+      if (!isCompany) saveBtn(j, info);
+    }
+  };
+  draw($('foryou'), p.data.slice(0, 2)); draw($('listings'), p.data);
+}
+
+async function setupPostJob(user) {
+  const r = await db.from('companies').select('id').eq('owner_id', user.id).eq('verified', true).maybeSingle();
+  if (!r.data) return;
+  const d = $('newjob'); d.hidden = false;
+  const f = {};
+  for (const [k, label, tag] of [['title', 'Job title'], ['location', 'Location'], ['job_type', 'Job type', 'select'], ['salary', 'Monthly salary (₦), e.g. 80,000 – 120,000'], ['description', 'Job description', 'textarea'], ['requirements', 'Requirements, one per line', 'textarea']]) {
+    el('label', label, d); f[k] = el(tag || 'input', '', d);
+  }
+  for (const t of ['Full-time', 'Part-time', 'Contract', 'Remote']) el('option', t, f.job_type);
+  btn('Publish job', d, async () => {
+    const row = { company_id: r.data.id };
+    for (const k in f) row[k] = f[k].value.trim();
+    if (!row.title || !row.location || !row.description) return say('Add a title, location and description.');
+    if (!ok(await db.from('job_posts').insert(row))) return;
+    for (const k in f) if (k !== 'job_type') f[k].value = '';
+    say('Job published.'); loadListings(user, true);
+  });
+}
+
 async function loadFeed(me) {
   const [p, l, c] = await Promise.all([
     db.from('posts').select('*').order('created_at', { ascending: false }).limit(30),
@@ -255,28 +631,41 @@ async function loadFeed(me) {
   if (!p.data.length) el('p', 'No posts yet.', $('feed'));
   for (const post of p.data) {
     const box = el('div', '', $('feed'));
-    box.dataset.i = post.author_name.charAt(0).toUpperCase();
-    el('b', post.author_name, box); el('small', ' · ' + new Date(post.created_at).toLocaleDateString(), box);
-    el('p', post.body, box);
+    const ph = el('div', '', box); ph.className = 'phead';
+    const av = el('div', post.author_name.charAt(0).toUpperCase(), ph); av.className = 'av'; paint(av, post.author_id, 'avatar');
+    const who = el('div', '', ph); nameLink(post.author_name, post.author_id, who); el('br', '', who);
+    el('small', new Date(post.created_at).toLocaleDateString(), who);
+    const more = el('div', '', ph); more.className = 'more';
+    el('p', post.body, box).className = 'pre';
+    postImage(post.photo, box);
+    const acts = el('div', '', box); acts.className = 'acts';
     const likes = l.data.filter(x => x.post_id === post.id);
     let liked = likes.some(x => x.user_id === me), count = likes.length;
-    const like = btn('', box, async () => {
+    const like = btn('', acts, async () => {
       const r = liked ? await db.from('likes').delete().eq('post_id', post.id).eq('user_id', me)
                       : await db.from('likes').insert({ post_id: post.id });
       if (!ok(r)) return;
       liked = !liked; count += liked ? 1 : -1; draw(); like.classList.toggle('pop', liked);
     });
-    const draw = () => like.textContent = (liked ? '♥ Liked ' : '♡ Like ') + count;
+    const draw = () => like.textContent = (liked ? '👍 Liked ' : '👍 Like ') + (count || '');
     draw();
+    btn('🔁 Repost', acts, async () => {
+      if (ok(await db.from('posts').insert({ body: ('Reposted from ' + post.author_name + ': ' + post.body).slice(0, 1000) }))) await loadFeed(me);
+    });
+    btn('↗ Send', acts, async () => {
+      const text = post.author_name + ': ' + post.body;
+      if (navigator.share) await navigator.share({ text }).catch(() => {});
+      else { await navigator.clipboard.writeText(text); say('Copied.'); }
+    });
     const mine = c.data.filter(x => x.post_id === post.id);
-    btn('Comment ' + mine.length, box, async () => { area.hidden = !area.hidden; });
-    btn(post.author_id === me ? 'Delete' : 'Report', box, async b => {
-      if (post.author_id === me) { if (ok(await db.from('posts').delete().eq('id', post.id))) await loadFeed(me); }
+    btn('💬 Comment ' + (mine.length || ''), acts, async () => { area.hidden = !area.hidden; });
+    btn(post.author_id === me ? 'Delete' : 'Report', more, async b => {
+      if (post.author_id === me) { if (ok(await db.from('posts').delete().eq('id', post.id))) { if (post.photo) await db.storage.from('photos').remove([post.photo]); await loadFeed(me); } }
       else if (ok(await db.from('reports').insert({ post_id: post.id, reason: 'Reported from the feed' }))) b.textContent = 'Reported';
     });
     const area = el('section', '', box); area.hidden = true;
     for (const x of mine) {
-      const line = el('p', x.author_name + ': ' + x.body + ' ', area);
+      const line = el('p', '', area); nameLink(x.author_name, x.author_id, line); line.append(' ' + x.body + ' ');
       btn(x.author_id === me ? 'Delete' : 'Report', line, async b => {
         if (x.author_id === me) { if (ok(await db.from('comments').delete().eq('id', x.id))) await loadFeed(me); }
         else if (ok(await db.from('comment_reports').insert({ comment_id: x.id }))) b.textContent = 'Reported';
@@ -287,6 +676,20 @@ async function loadFeed(me) {
       if (!input.value.trim()) return say('Write something first.');
       if (ok(await db.from('comments').insert({ post_id: post.id, body: input.value.trim() }))) await loadFeed(me);
     });
+  }
+}
+
+let findTimer;
+async function findPeople() {
+  const q = $('search').value.trim();
+  if (q.length < 2) return $('people').replaceChildren();
+  const r = await db.rpc('search_people', { q });
+  if (!ok(r) || q !== $('search').value.trim()) return;
+  $('people').replaceChildren();
+  if (!r.data.length) el('p', 'No person found with that name.', $('people'));
+  for (const p of r.data) {
+    const box = el('div', '', $('people')); box.className = 'box';
+    nameLink(p.name, p.id, box); el('br', '', box); el('small', p.headline, box);
   }
 }
 
@@ -320,7 +723,7 @@ async function loadExtras(user, isCompany) {
       }
     }
   };
-  $('search').oninput = draw; draw();
+  $('search').oninput = () => { draw(); clearTimeout(findTimer); findTimer = setTimeout(findPeople, 400); }; draw();
   if (!isCompany) return;
   const a = await db.from('applications').select('*, profiles(full_name)').order('created_at', { ascending: false });
   if (!ok(a)) return;
@@ -335,25 +738,115 @@ async function loadExtras(user, isCompany) {
 }
 
 $('post').onclick = async () => {
-  const body = $('body').value.trim();
-  if (!body) return say('Write something first.');
+  const body = $('body').value.trim(), file = $('postphoto').files[0];
+  if (!body && !file) return say('Write something or choose a photo.');
   $('post').disabled = true;
-  const { error } = await db.from('posts').insert({ body });
-  $('post').disabled = false;
-  if (error) return say(error.message);
-  $('body').value = ''; say('Posted.');
-  const { data } = await db.auth.getSession();
-  loadFeed(data.session.user.id);
+  try {
+    const user = (await db.auth.getSession()).data.session.user;
+    const row = { body };
+    if (file) {
+      const small = await shrink(file, 1200);
+      row.photo = user.id + '/post-' + Date.now() + '.jpg';
+      const up = await db.storage.from('photos').upload(row.photo, small, { contentType: 'image/jpeg' });
+      if (up.error) return say(up.error.message);
+    }
+    const { error } = await db.from('posts').insert(row);
+    if (error) return say(error.message);
+    $('body').value = ''; $('postphoto').value = ''; say('Posted.');
+    await loadFeed(user.id);
+  } catch (e) { say('Could not use that photo. Try another one.'); }
+  finally { $('post').disabled = false; }
 };
 
-for (const b of document.querySelectorAll('nav button')) b.onclick = () => {
+function postImage(path, parent) {
+  if (!path) return;
+  const img = el('img', '', parent);
+  img.src = db.storage.from('photos').getPublicUrl(path).data.publicUrl;
+  img.alt = 'Photo in this post'; img.loading = 'lazy'; img.className = 'postimg';
+}
+
+for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => document.querySelector('nav [data-p=' + b.dataset.go + ']').click();
+$('chat').onclick = () => say('Messages are coming soon.');
+document.querySelector('.tabs button').classList.add('on');
+$('plus').onclick = () => { document.querySelector('[data-p=home]').click(); $('body').focus(); };
+for (const b of document.querySelectorAll('nav button[data-p]')) b.onclick = () => {
   for (const x of document.querySelectorAll('nav button')) x.classList.toggle('on', x === b);
+  remember('tab-' + b.dataset.p);
+  for (const t of document.querySelectorAll('.tabs button')) t.classList.toggle('on', t.dataset.go === b.dataset.p);
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 't-' + b.dataset.p;
   say(''); scrollTo({ top: 0, behavior: 'smooth' });
 };
 
+$('forgot').onclick = async () => {
+  const email = $('email').value.trim();
+  if (!email) return say('Type your email above, then tap Forgot password.');
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  say(error ? error.message : 'If that email has an account, a reset link is on its way. Check spam too.');
+};
+
+db.auth.onAuthStateChange(event => {
+  if (event !== 'PASSWORD_RECOVERY') return;
+  $('reset').hidden = false; document.body.classList.add('resetting');
+});
+
+$('savepass').onclick = async () => {
+  if ($('newpass').value.length < 8) return say('Use at least 8 characters.');
+  const { error } = await db.auth.updateUser({ password: $('newpass').value });
+  if (error) return say(error.message);
+  say('Password changed.');
+  setTimeout(() => location.replace(location.origin + location.pathname), 1200);
+};
+
+async function checkAlerts() {
+  if ($('home').hidden) return;
+  const r = await db.from('notifications').select('id', { count: 'exact', head: true }).eq('read', false);
+  if (r.error) return;
+  $('unread').hidden = !r.count; $('unread').textContent = r.count > 9 ? '9+' : r.count;
+}
+setInterval(checkAlerts, 30000);
+setTimeout(checkAlerts, 2000);
+db.auth.onAuthStateChange(event => { if (event === 'SIGNED_IN') setTimeout(checkAlerts, 2000); });
+
+$('bell').onclick = async () => {
+  const page = $('t-alerts');
+  for (const p of document.querySelectorAll('.page')) p.hidden = p !== page;
+  page.replaceChildren(); el('h2', 'Notifications', page).className = 'box';
+  const r = await db.from('notifications').select('*').order('created_at', { ascending: false }).limit(40);
+  if (r.error) return say(r.error.message);
+  if (!r.data.length) el('p', 'Nothing yet.', page).className = 'box';
+  for (const n of r.data) {
+    const box = el('div', '', page); box.className = n.read ? 'box' : 'box new';
+    el('p', n.message, box); el('small', new Date(n.created_at).toLocaleString(), box);
+  }
+  await db.from('notifications').update({ read: true }).eq('read', false);
+  checkAlerts();
+};
+
+for (const b of document.querySelectorAll('.google')) b.onclick = async () => {
+  const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  if (error) say(error.message);
+};
+$('fsave').onclick = async () => {
+  const display_name = $('fname').value.trim();
+  if (!display_name) return say('Enter your name.');
+  const { data, error } = await db.auth.updateUser({ data: { type: $('ftype').value, display_name } });
+  if (error) return say(error.message);
+  await show(data.user);
+};
+
 $('bye').onclick = async () => { await db.auth.signOut(); location.reload(); };
-db.auth.getSession().then(({ data }) => data.session && show(data.session.user));
+// Remember the screen in the address, so refresh stays on it
+const startAt = location.hash;
+const remember = v => history.replaceState(null, '', '#' + v);
+if (Object.keys(localStorage).some(k => k.startsWith('sb-') && k.endsWith('auth-token'))) document.body.classList.add('booting');
+db.auth.getSession().then(async ({ data }) => {
+  try {
+    if (!data.session) return;
+    await show(data.session.user);
+    if (startAt.startsWith('#tab-')) document.querySelector('nav [data-p="' + startAt.slice(5) + '"]')?.click();
+    else if (startAt.startsWith('#user-')) await openProfile(startAt.slice(6));
+  } finally { document.body.classList.remove('booting'); }
+});
 </script>
 </body>
 </html>
