@@ -104,7 +104,7 @@ body.booting header,body.booting #welcome,body.booting #out{display:none!importa
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
-<div id="top"><div class="bar"><svg class="logo-mark" viewBox="0 0 64 64" aria-label="WorkProof logo"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search jobs and companies</button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
+<div id="top"><div class="bar"><svg class="logo-mark" viewBox="0 0 64 64" aria-label="WorkProof logo"><rect x="22" y="6" width="20" height="16" rx="5" fill="none" stroke="#0d5c47" stroke-width="4"/><rect x="6" y="16" width="52" height="40" rx="9" fill="#0d5c47"/><path d="M20 36l9 9 16-18" fill="none" stroke="#f2b63d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search people and companies</button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
 <section id="t-home" class="page">
 <div id="foryou"></div>
 <div id="circles"></div>
@@ -118,7 +118,8 @@ body.booting header,body.booting #welcome,body.booting #out{display:none!importa
 </section>
 <section id="t-detail" class="page" hidden></section>
 <section id="t-companies" class="page" hidden>
-<input id="search" placeholder="Search companies" aria-label="Search companies">
+<input id="search" placeholder="Search people and companies" aria-label="Search people and companies">
+<div id="people"></div>
 <div id="list"></div>
 </section>
 <section id="t-profile" class="page" hidden></section>
@@ -627,6 +628,20 @@ async function loadFeed(me) {
   }
 }
 
+let findTimer;
+async function findPeople() {
+  const q = $('search').value.trim();
+  if (q.length < 2) return $('people').replaceChildren();
+  const r = await db.rpc('search_people', { q });
+  if (!ok(r) || q !== $('search').value.trim()) return;
+  $('people').replaceChildren();
+  if (!r.data.length) el('p', 'No person found with that name.', $('people'));
+  for (const p of r.data) {
+    const box = el('div', '', $('people')); box.className = 'box';
+    nameLink(p.name, p.id, box); el('br', '', box); el('small', p.headline, box);
+  }
+}
+
 async function loadExtras(user, isCompany) {
   const [c, f] = await Promise.all([
     db.from('companies').select('id, name').eq('verified', true).order('name'),
@@ -657,7 +672,7 @@ async function loadExtras(user, isCompany) {
       }
     }
   };
-  $('search').oninput = draw; draw();
+  $('search').oninput = () => { draw(); clearTimeout(findTimer); findTimer = setTimeout(findPeople, 400); }; draw();
   if (!isCompany) return;
   const a = await db.from('applications').select('*, profiles(full_name)').order('created_at', { ascending: false });
   if (!ok(a)) return;
