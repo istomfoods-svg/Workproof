@@ -47,6 +47,11 @@ nav button{margin:0;padding:8px 0 6px;background:none;border:0;border-radius:0;c
 .page{animation:up .3s ease both}
 @keyframes float{50%{transform:translateY(-22px) rotate(10deg)}}@keyframes up{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.picks{display:flex;flex-direction:row;flex-wrap:nowrap;flex:none}
+.picks button{flex:none;width:auto!important;line-height:1}
+.stars{white-space:nowrap;letter-spacing:2px}
+.center{text-align:center}.overall{text-align:center;font-size:2.4rem}
+input,select,textarea{font-size:16px}
 </style>
 
 </head>
@@ -65,6 +70,7 @@ nav button{margin:0;padding:8px 0 6px;background:none;border:0;border-radius:0;c
 <input id="name" placeholder="Full name or company name (sign up only)">
 <input id="email" type="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password (8+ characters)">
+<p><small>By signing up you agree that company reviews of your work can be seen by all WorkProof members. You can reply to or dispute them.</small></p>
 <button id="up">Sign up</button>
 <button id="in" class="alt">Log in</button>
 <button id="back" class="link">Back</button>
@@ -181,12 +187,15 @@ const avg = r => FIELDS.reduce((t, [k]) => t + r[k], 0) / 4;
 function rateForm(job, box) {
   const who = el('input', '', box); who.placeholder = 'Your job title, e.g. HR Manager';
   const scores = {};
+  el('p', 'Overall rating', box).className = 'center';
+  const overall = el('div', '☆☆☆☆☆', box); overall.className = 'stars overall';
   for (const [key, label] of FIELDS) {
     const row = el('div', '', box); row.className = 'pickrow'; el('span', label, row);
     const group = el('span', '', row); group.className = 'picks';
     const all = [1, 2, 3, 4, 5].map(n => {
       const b = el('button', '★', group); b.setAttribute('aria-label', label + ' ' + n);
-      b.onclick = () => { scores[key] = n; all.forEach((x, i) => x.classList.toggle('on', i < n)); };
+      b.onclick = () => { scores[key] = n; all.forEach((x, i) => x.classList.toggle('on', i < n));
+        const v = Object.values(scores); overall.textContent = stars(v.reduce((a, c) => a + c, 0) / v.length); };
       return b;
     });
   }
