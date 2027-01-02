@@ -4,104 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WorkProof</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f4ec;color:#14302a;font:16px/1.5 system-ui,sans-serif}
-main{max-width:440px;margin:auto;padding:0 18px 48px}
-header{background:linear-gradient(160deg,#0d5c47,#13805f);color:#fff;text-align:center;margin:0 -18px 22px;padding:34px 18px 30px;border-radius:0 0 32px 32px}
-header svg{width:72px;height:72px}
-h1{margin:6px 0 0;font-size:2.2rem}header p{margin:2px 0;color:#f2d58f}
-h2{font-size:1.2rem;margin:26px 0 8px}
-input,select,button{width:100%;font:inherit;padding:14px;margin-top:10px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
-button{background:#0d5c47;border-color:#0d5c47;color:#fff;font-weight:700}
-button.alt{background:transparent;color:#0d5c47}
-#add,#jobs>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
-#add h2{margin-top:0}
-#jobs p{margin:0;font-weight:600}
-.tag{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;font-size:.85rem;font-weight:700;text-transform:capitalize;background:#fdf0d2;color:#7a5200}
-.confirmed{background:#dcf2e8;color:#0d5c47}.declined{background:#fbe3e0;color:#9b2c20}
-[hidden]{display:none!important}
-button.link{background:none;border:0;color:#5a6f68;font-weight:400}
-#welcome{padding-top:8vh}#type{display:none}
-#card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 6px 20px #0d5c4718;font-size:1.3rem}
-.stars{color:#a86a00;font-size:1rem}small{color:#5a6f68}
-textarea{width:100%;font:inherit;padding:14px;border-radius:14px;border:1.5px solid #c9d6d1;background:#fff;color:#14302a}
-#feed>div{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 20px #0d5c4718;margin-top:14px}
-#feed p{white-space:pre-wrap;overflow-wrap:anywhere}
-body.in main{padding-bottom:110px}
-body.in header{padding:12px;border-radius:0;margin-bottom:12px}
-body.in header svg,body.in header p{display:none}body.in header h1{font-size:1.4rem;margin:0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #dde2df;padding:0 8px env(safe-area-inset-bottom)}
-nav button{margin:0;background:none;border:0;border-top:4px solid transparent;border-radius:0;color:#66756f;transition:color .25s,border-color .25s}
-nav button.on{color:#0d5c47;border-top-color:#0d5c47}
-#msg:not(:empty){position:sticky;bottom:80px;background:#14302a;color:#fff;padding:12px 16px;border-radius:14px;animation:up .3s}
-#feed>div::before{content:attr(data-i);display:inline-grid;place-items:center;width:40px;height:40px;margin-right:10px;border-radius:50%;background:#0d5c47;color:#fff;font-weight:700}
-#card{border-top:64px solid #0d5c47}
-.page,#welcome,#out{animation:up .35s ease both}
-#feed>div,#jobs>div{animation:up .45s ease both}
-#feed>div:nth-child(2),#jobs>div:nth-child(2){animation-delay:.08s}
-#feed>div:nth-child(n+3),#jobs>div:nth-child(n+3){animation-delay:.16s}
-header svg path{stroke-dasharray:60;animation:tick .8s .3s ease both}
-button{transition:transform .12s}button:active{transform:scale(.96)}
-.tag{animation:pop .4s ease both}
-@keyframes up{from{opacity:0;transform:translateY(14px)}}
-@keyframes tick{from{stroke-dashoffset:60}}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.mini{width:auto;padding:8px 12px;margin:8px 6px 0 0;font-size:.9rem;background:#eef3f0;border:0;color:#0d5c47}
-#list>div{background:#fff;border-radius:20px;padding:16px;margin-top:12px;animation:up .35s ease both}
-.pop{animation:pop .35s}
-body{background:#f0f3f6;color:#101c22}
-header{background:linear-gradient(160deg,#009681,#18305a)}
-button{background:#00806e;border-color:#00806e;border-radius:30px}
-button.alt,button.link{background:transparent}button.alt{color:#00806e}
-#feed>div,#jobs>div,#list>div,#add,.head,.box{background:#fff;border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 6px 18px #18305a14}
-#feed>div::before{background:linear-gradient(#009681,#00546e)}
-button.name{width:auto;margin:0;padding:0;background:none;border:0;color:#101c22;font-weight:700}
-.mini{background:#f0f3f6;color:#101c22}
-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;border:0;border-radius:40px;box-shadow:0 8px 24px #18305a33}
-nav button,nav button.on{border:0;border-radius:30px;padding:10px}
-nav button.on{background:#00806e;color:#fff}
-nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.head{overflow:hidden;padding-top:0}.head::before{content:"";display:block;height:90px;margin:0 -16px;background:linear-gradient(#009681,#18305a)}
-.pic{display:grid;place-items:center;width:86px;height:86px;margin-top:-43px;border:4px solid #fff;border-radius:50%;background:linear-gradient(#ff8c5a,#e64650);color:#fff;font-size:2rem;font-weight:700}
-.head h2{margin:8px 0 0}
-#card{border:0;padding:0 18px 18px;overflow:hidden}
-#card::before{content:"";display:block;height:90px;margin:0 -18px;background:linear-gradient(#009681,#18305a)}
-#stats{font-size:1rem;color:#00806e;font-weight:700}#headline{font-size:1rem;color:#68767e}
-#circles{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px}
-#circles button{width:72px;flex:none;margin:0;padding:0;background:none;border:0;color:#101c22}
-#circles span{display:grid;place-items:center;width:64px;height:64px;margin:auto;border-radius:50%;border:4px solid #ff6b4a;background:#00806e;color:#fff;font-size:1.4rem;font-weight:700}
-#circles small{display:block;overflow:hidden}
-details{background:#fff;border-radius:18px;padding:14px 16px;margin-top:10px}summary{font-weight:700}
-.skill{display:inline-block;background:#e0f2ee;color:#00806e;border-radius:30px;padding:6px 14px;margin:0 6px 6px 0;font-weight:700}
-#welcome{position:relative;min-height:62vh;padding-top:5vh}
-#welcome>button{position:relative}#welcome>button.alt{background:#ffffffcc}
-#ask{position:relative;min-height:2.6em;text-align:center;font-size:1.6rem;color:#0d5c47}
-#ask span::after{content:"|";color:#ff6b4a;animation:blink .8s steps(1) infinite}
-.float{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.float svg{position:absolute;fill:none;stroke:#009681;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.22;animation:float 7s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-22px) rotate(10deg)}}
-@keyframes blink{50%{opacity:0}}
-body{background:#f3f2ee;color:#222}h1,h2,#ask{color:#222}
-header{background:#0a66c2}body.in header{display:none}
-button{background:#0a66c2;border-color:#0a66c2}button.alt,.ghost{background:#fff!important;color:#0a66c2!important;border:1.5px solid #0a66c2!important}
-#top{background:#fff;margin:0 -18px 8px;padding:10px 18px 0;border-bottom:1px solid #ddd}
-.searchbar{margin:0;background:#eef3f8;border:0;color:#666;font-weight:400;text-align:left}
-.tabs{display:flex}.tabs button{background:none;border:0;border-radius:0;color:#666}
-#feed>div,#jobs>div,#list>div,#add,.head,.box,#card,#foryou,#listings,details{border-radius:0;box-shadow:none;margin:8px -18px 0;padding:16px 18px;background:#fff}
-#card{padding-top:0}#card::before,.head::before{background:linear-gradient(90deg,#1b5e20,#0a66c2)}
-.job{display:flex;gap:14px;border-top:1px solid #eee;padding:12px 0}.job p{margin:2px 0;color:#666}
-.logo{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:8px;background:#e8f3ea;color:#1b5e20;font-size:1.5rem;font-weight:700}
-button.name.title{color:#0a66c2;font-size:1.1rem;text-align:left}
-.mini{background:#0a66c2;color:#fff;border-radius:30px}.pre{white-space:pre-line}
-.skill,.tag.confirmed{background:#eef3f8;color:#0a66c2}
-#circles span{background:#0a66c2;border-color:#1b5e20}
-nav{left:0;right:0;bottom:0;border-radius:0;padding:4px 4px env(safe-area-inset-bottom);border-top:1px solid #ddd;box-shadow:none}
-nav button,nav button.on{background:none;color:#666;padding:6px 0;border:0}nav button.on{color:#0a66c2}
-nav i{display:block;font-style:normal;font-size:.7rem}
-.float svg{stroke:#0a66c2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f3f2ee;color:#222;font:15px/1.45 Inter,system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:0 0 90px;overflow-x:hidden}
+h1{margin:0}h2{font-size:1.15rem;margin:0 0 10px}p{margin:6px 0}small{color:#888}
+header{background:#fff;color:#0a66c2;text-align:center;padding:24px}header svg{display:none}body.in header{display:none}
+input,select,textarea,button{width:100%;font:inherit;padding:12px 14px;margin:6px 0;border:1px solid #ccc;border-radius:8px;background:#fff;color:#222}
+button{background:#0a66c2;border-color:#0a66c2;color:#fff;font-weight:600;border-radius:30px}
+button.alt,button.ghost{background:#fff;color:#0a66c2;border-color:#0a66c2}
+button.link,button.name{background:none;border:0;color:#222;padding:0;margin:0;width:auto;text-align:left}
+#out,#msg{padding:0 20px}#msg:not(:empty){position:fixed;left:12px;right:12px;bottom:80px;z-index:9;background:#222;color:#fff;padding:12px;border-radius:10px}
+.mini{width:auto;padding:6px 22px;margin:8px 8px 0 0}
+.box,#feed>div,#jobs>div,#list>div,#add,.head,#card,#foryou,#listings,details{background:#fff;padding:16px 20px;margin:0 0 10px}
+#top{background:#fff;margin-bottom:10px;border-bottom:1px solid #ddd}
+.bar{display:flex;gap:12px;align-items:center;padding:12px 20px 0}
+.bar button{margin:0;width:auto;border:0}.bar .searchbar{flex:1;border-radius:8px;background:#eef3f8;color:#777;font-weight:400;text-align:left}
+.bar .round{width:48px;height:48px;padding:0;border-radius:50%;background:#dcecfb;font-size:1.4rem}.bar .chat{background:none;padding:0;font-size:1.6rem}
+.tabs{display:flex}.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:#777;margin:6px 0 0}.tabs button.on{color:#0a66c2;border-color:#0a66c2}
+.phead{display:flex;gap:12px;align-items:center}.phead .av{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e8f3ea;color:#1b5e20;font-weight:700;font-size:1.2rem}
+.phead .more{margin-left:auto}.phead .more button{margin:0;padding:4px 10px;border:0;background:none;color:#888;font-size:.8rem}
+.acts{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:10px}
+.acts button{width:auto;margin:0;padding:10px 4px 0;background:none;border:0;color:#555;font-size:.9rem}
+.job{display:flex;gap:16px;border-top:1px solid #eee;padding:14px 0}.job p{color:#666}.logo{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:8px;background:#e8f3ea;color:#1b5e20;font-size:1.5rem;font-weight:700}
+button.name.title{color:#0a66c2;font-size:1.05rem}.pre{white-space:pre-line}
+.tag,.skill{display:inline-block;border-radius:30px;padding:4px 14px;margin:4px 6px 0 0;font-size:.85rem;background:#eef3f8;color:#0a66c2;text-transform:capitalize}
+.tag.confirmed{background:#e8f3ea;color:#1b5e20}.tag.pending{background:#fff4d6;color:#7a5200}
+#card,.head{padding-top:0;overflow:hidden}#card::before,.head::before{content:"";display:block;height:150px;margin:0 -20px;background:linear-gradient(90deg,#1b5e20,#0a66c2)}
+.pic{display:grid;place-items:center;width:120px;height:120px;margin-top:-50px;border:5px solid #fff;border-radius:50%;background:#dcecfb;color:#0a66c2;font-size:2.6rem;font-weight:700}
+#who{display:block;font-size:1.5rem}#headline,#stats{color:#666}.stars{color:#f5a623}
+.pickrow{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.picks button{width:auto;margin:0;padding:0 2px;background:none;border:0;font-size:1.5rem;color:#ccc}.picks button.on{color:#f5a623}
+.score{display:flex;gap:18px;align-items:center}.big{font-size:3rem;font-weight:700;line-height:1}
+.meter{display:grid;grid-template-columns:90px 1fr 28px;gap:8px;align-items:center;font-size:.85rem}.meter i{height:10px;border-radius:9px;background:#e5e5e5;overflow:hidden}.meter b{display:block;height:100%;background:#f5a623}
+.quote{background:#f3f2ee;border-radius:10px;padding:10px 12px}
+#circles{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid #ddd;padding-bottom:env(safe-area-inset-bottom)}
+nav button{margin:0;padding:8px 0 6px;background:none;border:0;border-radius:0;color:#666;font-size:1.4rem}nav button.on{color:#0a66c2}nav i{display:block;font-style:normal;font-size:.72rem}
+#welcome{position:relative;min-height:60vh;padding:20px}#welcome>button{position:relative}#ask{position:relative;text-align:center;font-size:1.6rem;min-height:2.6em}#type{display:none}
+.float{position:absolute;inset:0;overflow:hidden;pointer-events:none}.float svg{position:absolute;fill:none;stroke:#0a66c2;stroke-width:1.6;opacity:.2;animation:float 7s ease-in-out infinite}
+.page{animation:up .3s ease both}
+@keyframes float{50%{transform:translateY(-22px) rotate(10deg)}}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+
 </head>
 <body>
 <main>
@@ -123,7 +70,7 @@ nav i{display:block;font-style:normal;font-size:.7rem}
 <button id="back" class="link">Back</button>
 </div>
 <div id="home" hidden>
-<div id="top"><button data-go="companies" class="searchbar">🔍 Search companies</button><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
+<div id="top"><div class="bar"><button data-go="me" class="round" aria-label="Profile">🙂</button><button data-go="companies" class="searchbar">🔍 Search jobs and companies</button><button class="chat" id="chat" aria-label="Messages">💬</button></div><div class="tabs"><button data-go="home">Feed</button><button data-go="work">Jobs</button><button data-go="companies">Network</button></div></div>
 <section id="t-home" class="page">
 <div id="foryou"></div>
 <div id="circles"></div>
@@ -156,7 +103,7 @@ nav i{display:block;font-style:normal;font-size:.7rem}
 <div id="settings"></div>
 <button id="bye" class="alt">Log out</button>
 </section>
-<nav><button data-p="home" aria-label="Home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><i>Home</i></button><button data-p="companies" aria-label="Search companies"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5"/></svg><i>Network</i></button><button id="plus" aria-label="New post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM12 8v8M8 12h8"/></svg><i>Post</i></button><button data-p="work" aria-label="Work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V4h6v3M3 7h18v13H3z"/></svg><i>Jobs</i></button><button data-p="me" aria-label="Me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c0-8 16-8 16 0"/></svg><i>Profile</i></button></nav>
+<nav><button data-p="home" aria-label="Home" class="on">🏠<i>Home</i></button><button data-p="companies" aria-label="Search companies">👥<i>Network</i></button><button id="plus" aria-label="New post">➕<i>Post</i></button><button data-p="work" aria-label="Work">💼<i>Jobs</i></button><button data-p="me" aria-label="Me">👤<i>Profile</i></button></nav>
 </div>
 <p id="msg" role="status"></p>
 </main>
@@ -228,26 +175,62 @@ async function show(user) {
 const el = (tag, text, parent) => { const e = document.createElement(tag); e.textContent = text; parent.append(e); return e; };
 
 const stars = n => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
-const FIELDS = [['punctuality', 'Punctuality'], ['quality', 'Quality of work'], ['teamwork', 'Teamwork'], ['reliability', 'Reliability']];
+const FIELDS = [['quality', 'Quality of work'], ['punctuality', 'Punctuality'], ['teamwork', 'Communication'], ['reliability', 'Honesty']];
 const avg = r => FIELDS.reduce((t, [k]) => t + r[k], 0) / 4;
 
 function rateForm(job, box) {
-  const who = el('input', '', box); who.placeholder = 'Your job title, e.g. Operations Manager';
-  const picks = FIELDS.map(([key, label]) => {
-    const l = el('label', label, box), sel = el('select', '', l);
-    el('option', 'Choose stars', sel).value = '';
-    for (let n = 5; n > 0; n--) el('option', stars(n), sel).value = n;
-    return [key, sel];
-  });
-  el('button', 'Submit rating', box).onclick = async e => {
-    if (!who.value.trim() || picks.some(([, x]) => !x.value)) return say('Enter your job title and all four scores.');
+  const who = el('input', '', box); who.placeholder = 'Your job title, e.g. HR Manager';
+  const scores = {};
+  for (const [key, label] of FIELDS) {
+    const row = el('div', '', box); row.className = 'pickrow'; el('span', label, row);
+    const group = el('span', '', row); group.className = 'picks';
+    const all = [1, 2, 3, 4, 5].map(n => {
+      const b = el('button', '★', group); b.setAttribute('aria-label', label + ' ' + n);
+      b.onclick = () => { scores[key] = n; all.forEach((x, i) => x.classList.toggle('on', i < n)); };
+      return b;
+    });
+  }
+  el('p', 'Would you hire again?', box);
+  const again = el('select', '', box);
+  for (const [v, t] of [['', 'Choose'], ['true', 'Yes'], ['false', 'No']]) el('option', t, again).value = v;
+  const review = el('textarea', '', box); review.maxLength = 600; review.placeholder = 'Write a review. Keep it honest and factual.';
+  el('button', 'Submit review', box).onclick = async e => {
+    if (!who.value.trim() || Object.keys(scores).length < 4 || !again.value) return say('Enter your title, all stars and hire again.');
     e.target.disabled = true;
-    const row = { job_id: job.id, rater_title: who.value.trim() };
-    for (const [k, x] of picks) row[k] = Number(x.value);
-    const { error } = await db.from('ratings').insert(row);
+    const { error } = await db.from('ratings').insert({ job_id: job.id, rater_title: who.value.trim(), hire_again: again.value === 'true', review: review.value.trim() || null, ...scores });
     if (error) { e.target.disabled = false; return say(error.message); }
-    say('Rating saved.'); loadJobs(true);
+    say('Review submitted.'); loadJobs(true);
   };
+}
+
+function ratingSummary(jobs, page, own) {
+  const list = jobs.flatMap(j => [].concat(j.ratings || []).filter(r => !r.disputed).map(r => ({ r, j })));
+  if (!list.length) return;
+  const mean = f => list.reduce((t, x) => t + f(x.r), 0) / list.length;
+  const box = el('div', '', page); box.className = 'box';
+  const top = el('div', '', box); top.className = 'score';
+  const left = el('div', '', top); el('div', mean(avg).toFixed(1), left).className = 'big';
+  el('div', stars(mean(avg)), left).className = 'stars'; el('small', list.length + ' reviews', left);
+  const right = el('div', '', top); right.style.flex = 1;
+  for (const [k, label] of FIELDS) {
+    const m = el('div', '', right); m.className = 'meter'; el('span', label.split(' ')[0], m);
+    el('b', '', el('i', '', m)).style.width = mean(r => r[k]) * 20 + '%'; el('span', mean(r => r[k]).toFixed(1), m);
+  }
+  const asked = list.filter(x => x.r.hire_again !== null);
+  if (asked.length) el('span', Math.round(100 * asked.filter(x => x.r.hire_again).length / asked.length) + '% would hire again', box).className = 'tag confirmed';
+  const reviews = el('div', '', page); reviews.className = 'box'; el('h2', 'Reviews', reviews);
+  for (const { r, j } of list) {
+    el('b', (j.companies?.name || 'Company') + ' · ' + r.rater_title, reviews);
+    el('div', stars(avg(r)), reviews).className = 'stars';
+    if (r.review) el('p', r.review, reviews);
+    if (r.reply) el('p', 'Reply: ' + r.reply, reviews).className = 'quote';
+    else if (own) {
+      const i = el('input', '', reviews); i.placeholder = 'Reply to this review';
+      btn('Reply', reviews, async () => {
+        if (i.value.trim() && ok(await db.rpc('reply_rating', { rid: r.id, msg: i.value.trim() }))) say('Reply posted. Reopen the profile to see it.');
+      });
+    }
+  }
 }
 
 function disputeForm(rating, box) {
@@ -345,6 +328,8 @@ async function openProfile(id) {
   if (info.headline !== 'Verified company') {
     el('h2', 'Experience', page);
     if (!jobs.data.length) el('p', 'Nothing you are allowed to see yet.', page);
+    const me = (await db.auth.getSession()).data.session.user.id;
+    ratingSummary(jobs.data, page, me === id);
     for (const j of jobs.data) {
       const box = el('div', '', page); box.className = 'box';
       el('b', j.companies?.name || 'Company', box); el('br', '', box);
@@ -491,27 +476,34 @@ async function loadFeed(me) {
   if (!p.data.length) el('p', 'No posts yet.', $('feed'));
   for (const post of p.data) {
     const box = el('div', '', $('feed'));
-    box.dataset.i = post.author_name.charAt(0).toUpperCase();
-    nameLink(post.author_name, post.author_id, box); el('small', ' · ' + new Date(post.created_at).toLocaleDateString(), box);
-    el('p', post.body, box);
+    const ph = el('div', '', box); ph.className = 'phead';
+    el('div', post.author_name.charAt(0).toUpperCase(), ph).className = 'av';
+    const who = el('div', '', ph); nameLink(post.author_name, post.author_id, who); el('br', '', who);
+    el('small', new Date(post.created_at).toLocaleDateString(), who);
+    const more = el('div', '', ph); more.className = 'more';
+    el('p', post.body, box).className = 'pre';
+    const acts = el('div', '', box); acts.className = 'acts';
     const likes = l.data.filter(x => x.post_id === post.id);
     let liked = likes.some(x => x.user_id === me), count = likes.length;
-    const like = btn('', box, async () => {
+    const like = btn('', acts, async () => {
       const r = liked ? await db.from('likes').delete().eq('post_id', post.id).eq('user_id', me)
                       : await db.from('likes').insert({ post_id: post.id });
       if (!ok(r)) return;
       liked = !liked; count += liked ? 1 : -1; draw(); like.classList.toggle('pop', liked);
     });
-    const draw = () => like.textContent = (liked ? '♥ Liked ' : '♡ Like ') + count;
+    const draw = () => like.textContent = (liked ? '👍 Liked ' : '👍 Like ') + (count || '');
     draw();
-    btn('Share', box, async () => {
+    btn('🔁 Repost', acts, async () => {
+      if (ok(await db.from('posts').insert({ body: ('Reposted from ' + post.author_name + ': ' + post.body).slice(0, 1000) }))) await loadFeed(me);
+    });
+    btn('↗ Send', acts, async () => {
       const text = post.author_name + ': ' + post.body;
       if (navigator.share) await navigator.share({ text }).catch(() => {});
       else { await navigator.clipboard.writeText(text); say('Copied.'); }
     });
     const mine = c.data.filter(x => x.post_id === post.id);
-    btn('Comment ' + mine.length, box, async () => { area.hidden = !area.hidden; });
-    btn(post.author_id === me ? 'Delete' : 'Report', box, async b => {
+    btn('💬 Comment ' + (mine.length || ''), acts, async () => { area.hidden = !area.hidden; });
+    btn(post.author_id === me ? 'Delete' : 'Report', more, async b => {
       if (post.author_id === me) { if (ok(await db.from('posts').delete().eq('id', post.id))) await loadFeed(me); }
       else if (ok(await db.from('reports').insert({ post_id: post.id, reason: 'Reported from the feed' }))) b.textContent = 'Reported';
     });
@@ -588,9 +580,12 @@ $('post').onclick = async () => {
 };
 
 for (const b of document.querySelectorAll('[data-go]')) b.onclick = () => document.querySelector('nav [data-p=' + b.dataset.go + ']').click();
+$('chat').onclick = () => say('Messages are coming soon.');
+document.querySelector('.tabs button').classList.add('on');
 $('plus').onclick = () => { document.querySelector('[data-p=home]').click(); $('body').focus(); };
 for (const b of document.querySelectorAll('nav button[data-p]')) b.onclick = () => {
   for (const x of document.querySelectorAll('nav button')) x.classList.toggle('on', x === b);
+  for (const t of document.querySelectorAll('.tabs button')) t.classList.toggle('on', t.dataset.go === b.dataset.p);
   for (const p of document.querySelectorAll('.page')) p.hidden = p.id !== 't-' + b.dataset.p;
   say(''); scrollTo({ top: 0, behavior: 'smooth' });
 };
